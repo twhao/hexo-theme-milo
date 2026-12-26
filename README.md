@@ -6,16 +6,16 @@ Milo 是一款轻量的 Hexo 博客主题。它把文章和个人主页放在首
 
 [在线 Demo](https://demo.tanwenhao.com) · [完整使用指南](docs/zh-CN/README.md) · [配置参考](docs/zh-CN/configuration.md)
 
-![Milo v0.6.1 简体中文桌面首页](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-zh.jpg)
+![Milo v0.6.0 简体中文桌面首页](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-zh.jpg)
 
-截图展示 Milo v0.6.1。更多功能截图见[使用指南](docs/zh-CN/README.md)。
+截图沿用 v0.6.0 的桌面首页。更多功能截图见[使用指南](docs/zh-CN/README.md)。
 
 ## 功能概览
 
 - 简体中文和英文界面，浅色、深色及跟随系统模式。
-- 文章封面与摘要、预生成 WebP、目录、阅读进度、代码复制与可选灯箱。
+- 文章封面与摘要、预生成 WebP、目录、可选阅读进度、代码复制与可选灯箱。
 - 作者卡片、自定义菜单与社交链接、静态全文搜索、归档、分类和标签。
-- 内置 Atom 订阅、分享元数据及可选 Disqus 评论。
+- 内置 Atom 和 RSS 2.0 订阅、分享元数据及可选 Disqus 评论。
 
 <a id="安装与启用"></a>
 
@@ -31,7 +31,7 @@ Milo 是一款轻量的 Hexo 博客主题。它把文章和个人主页放在首
 npm install hexo-theme-milo
 ```
 
-需要固定版本时，可运行 `npm install hexo-theme-milo@0.6.1`。[npm 软件包](https://www.npmjs.com/package/hexo-theme-milo)
+需要固定版本时，可运行 `npm install hexo-theme-milo@0.7.0`。[npm 软件包](https://www.npmjs.com/package/hexo-theme-milo)
 
 ### 用 Git 安装
 
@@ -66,6 +66,12 @@ npx hexo server --ip 127.0.0.1
 想直接体验配色、作者卡片、菜单和灯箱，可以改用 [Demo 配置范例](examples/_config.milo.yml)。范例开头列出了配套页面的复制位置，示例图片已随主题提供。
 
 <a id="更新与卸载"></a>
+
+### 可选的文章地址与摘要
+
+Milo 推荐使用 `/post/markdown/` 这样的短地址。需要时，在 **Hexo 站点** 的 `_config.yml` 设置 `permalink: post/:post_key/`，并为每篇文章填写唯一、稳定的 `post_key`。已有站点可保留原链接，升级主题不会改写它们。迁移前请先准备旧地址跳转。
+
+用文章头部的 `excerpt` 自定义摘要，或在导语后插入 `<!-- more -->`。未提供摘要时自动提取正文。详见[文章写作](docs/zh-CN/README.md#文章写作)。
 
 ## 更多资料
 

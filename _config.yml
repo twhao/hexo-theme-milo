@@ -26,14 +26,14 @@ comment:
 # 分享图：完整 URL 或站内路径，回退到头像及内置 PNG。
 seo:
   image: ''
-# 内置 Atom 订阅；站点已有 Feed 生成器优先。
+# 内置 Atom 和 RSS 2.0 订阅；站点已有 Feed 生成器优先。
 feed:
   enable: true
   limit: 20
 
 # 可选文章灯箱；文章可用 lightbox: false 单独禁用。
 reading:
-  progress: true
+  progress: false
   lightbox: false
 
 # 双栏布局吸附最近文章与分类区域。
@@ -42,6 +42,6 @@ sidebar:
 
 # 留空使用内置导航；自定义时按填写顺序显示，标签可自由命名。
 menu: null
-# 可选作者链接。支持 github、email、rss、website 及自定义平台名。
+# 可选作者链接。支持 github、telegram、email、rss、website 及自定义平台名。
 # rss: true 使用站点现有订阅地址。
 social: {}

@@ -71,7 +71,7 @@ menu: null
 # The default {} shows no icons. Milo skips empty or invalid entries.
 # Except for email, use HTTP(S) URLs or existing site paths.
 # email takes an email address or mailto: link. rss: true uses the first available
-# feed. You can set a feed path such as '/rss2.xml', or false to hide the link.
+# feed. You can set a feed path such as '/rss.xml', or false to hide the link.
 # The examples cover every built-in name and one custom platform. Keep the ones you need.
 # GitHub, email, feeds, and websites have dedicated icons. Other links use a generic icon.
 social: {}
@@ -101,8 +101,8 @@ toc:
   # site-wide. Use toc: false on an individual post to hide it there.
   enable: true
 reading:
-  # true (default) shows reading progress below the top navigation. false hides it.
-  progress: true
+  # false (default) hides reading progress. Set true to show it below navigation.
+  progress: false
   # false (default) disables the lightbox. true enables image previews by click or keypress.
   # Use lightbox: false for one post, or data-no-lightbox on one HTML image.
   # Linked images continue to open their original destinations. No plugin is needed.
@@ -123,14 +123,12 @@ comment:
 
 # Atom and RSS feeds
 feed:
-  # true (default) enables Milo's built-in Atom feed and discovery. false disables both.
+  # true (default) enables Milo's built-in Atom and RSS 2.0 feeds and discovery. false disables both.
   # An installed site feed generator takes precedence, and Milo uses its feed paths.
-  # Milo produces atom.xml. For RSS 2.0, install hexo-generator-feed and set
-  # feed.type: rss2 and feed.path: rss2.xml in the site's _config.yml.
-  # Plugin documentation: https://github.com/hexojs/hexo-generator-feed
+  # Milo produces atom.xml and rss.xml.
   # social.rss adds a link to an existing feed. Site feed: false also disables Milo's feed.
   enable: true
-  # Latest posts in the built-in Atom feed, default 20. Use a positive integer
+  # Latest posts in each built-in feed, default 20. Use a positive integer
   # such as 10. Configure limits for external generators in the site settings.
   limit: 20
 

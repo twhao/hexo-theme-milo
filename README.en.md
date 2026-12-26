@@ -6,16 +6,16 @@ Milo is a lightweight Hexo theme for personal blogs. It puts writing and the aut
 
 [Live demo](https://demo.tanwenhao.com) · [User guide](docs/en/README.md) · [Configuration reference](docs/en/configuration.md)
 
-![Milo v0.6.1 English desktop homepage](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-en.jpg)
+![Milo v0.6.0 English desktop homepage](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-en.jpg)
 
-The screenshot shows Milo v0.6.1. See the [user guide](docs/en/README.md) for more screenshots.
+The screenshot shows the v0.6.0 desktop homepage. See the [user guide](docs/en/README.md) for more screenshots.
 
 ## Features
 
 - Simplified Chinese and English interfaces, with light, dark, and system appearance modes.
-- Post covers and excerpts, pre-generated WebP variants, a table of contents, reading progress, code copying, and an optional lightbox.
+- Post covers and excerpts, pre-generated WebP variants, a table of contents, optional reading progress, code copying, and an optional lightbox.
 - Author profile, custom navigation, social links, static full-text search, archives, categories, and tags.
-- Built-in Atom feed, social sharing metadata, and optional Disqus comments.
+- Built-in Atom and RSS 2.0 feeds, social sharing metadata, and optional Disqus comments.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ Run this command in your Hexo site root:
 npm install hexo-theme-milo
 ```
 
-To pin this version, run `npm install hexo-theme-milo@0.6.1`. [npm package](https://www.npmjs.com/package/hexo-theme-milo)
+To pin this version, run `npm install hexo-theme-milo@0.7.0`. [npm package](https://www.npmjs.com/package/hexo-theme-milo)
 
 ### Install with Git
 
@@ -62,6 +62,12 @@ npx hexo server --ip 127.0.0.1
 Open the local address printed in the terminal. Copy either the [English-commented template](_config.en.yml.example) or the [Chinese-commented template](_config.yml.example) to your site root as `_config.milo.yml`. Both have the same settings. The [user guide](docs/en/README.md#pages-and-navigation) shows how to create search, category, tag, and about pages.
 
 To try custom colors, an author profile, navigation, and the lightbox together, start with the [Demo configuration example](examples/_config.milo.yml) instead. Its opening comments list where to copy the companion pages. The theme includes the sample image.
+
+### Optional short links and excerpts
+
+For URLs like `/post/markdown/`, set `permalink: post/:post_key/` in the **Hexo site** configuration and assign a stable, unique `post_key` to each post. Upgrading Milo preserves existing URLs. Set up redirects before migrating.
+
+Use `excerpt` or place `<!-- more -->` after an introduction. Otherwise Milo extracts body text. See [Writing posts](docs/en/README.md#writing-posts).
 
 ## Resources
 

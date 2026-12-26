@@ -66,7 +66,7 @@ menu: null
 # 默认 {}，不显示图标。为空或链接无效的条目会跳过。
 # 除邮箱外，可填 HTTP(S) 地址或已存在的站内路径。
 # email 可填普通邮箱或 mailto: 链接。rss: true 使用第一个可用订阅地址，
-# 也可指定已有的订阅链接，例如 '/rss2.xml'，或者用 false 隐藏。
+# 也可指定已有的订阅链接，例如 '/rss.xml'，或者用 false 隐藏。
 # 以下为所有内置名称及一个自定义平台的示例。按需保留。
 # GitHub、邮箱、订阅和网站有专用图标，其他平台使用通用链接图标。
 social: {}
@@ -95,8 +95,8 @@ toc:
   # true（默认）从正文标题生成目录。false 全站禁用；单篇可用 toc: false。
   enable: true
 reading:
-  # true（默认）在顶部导航下显示阅读进度；false 隐藏。
-  progress: true
+  # false（默认）隐藏阅读进度。设为 true 可在导航下方显示。
+  progress: false
   # false（默认）关闭。true 允许点击或按键预览正文图片，无需插件。
   # 单篇用 lightbox: false，单张 HTML 图片可加 data-no-lightbox。
   # 已有链接的图片继续打开原链接。
@@ -116,14 +116,12 @@ comment:
 
 # Atom 与 RSS 订阅
 feed:
-  # true（默认）启用 Milo 的内置 Atom 和订阅发现。false 关闭 Milo 的这两项。
+  # true（默认）启用 Milo 的内置 Atom、RSS 2.0 和订阅发现。false 关闭 Milo 的这两项。
   # 站点已安装订阅生成器时，该生成器负责输出，Milo 读取其地址。
-  # 内置输出为 atom.xml。若需要 RSS 2.0，可安装 hexo-generator-feed，
-  # 在站点 _config.yml 配置 feed.type: rss2 和 feed.path: rss2.xml。
-  # 插件文档：https://github.com/hexojs/hexo-generator-feed
+  # 内置输出为 atom.xml 和 rss.xml。
   # social.rss 只提供订阅入口，不创建订阅文件。站点 feed: false 也会关闭 Milo 的订阅。
   enable: true
-  # 内置 Atom 文章条数，默认 20。填写正整数，例如 10。外部生成器在站点配置中设数量。
+  # 每种内置订阅的文章条数，默认 20。填写正整数，例如 10。外部生成器在站点配置中设数量。
   limit: 20
 
 # SEO 与分享图片

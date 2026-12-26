@@ -100,7 +100,7 @@ async function verifyConfigurationTemplate(site,scratch,archive){
   });
   await documentAt(site,post,doc=>{
     assert.ok(doc.querySelector('.toc-sidebar a'));
-    assert.ok(doc.querySelector('.reading-progress progress'));
+    assert.equal(doc.querySelector('.reading-progress'),null);
     assert.equal(doc.querySelector('#post-content').dataset.lightbox,'false');
     assert.equal(doc.querySelector('.load-comments'),null);
   });
@@ -127,7 +127,7 @@ async function verifyConfigurationTemplate(site,scratch,archive){
   await fs.access(output('images/milo-social.png'));
   await documentAt(site,post,doc=>{
     assert.equal(doc.querySelector('#post-content').dataset.lightbox,'true');
-    assert.ok(doc.querySelector('.reading-progress progress'));
+    assert.equal(doc.querySelector('.reading-progress'),null);
     assert.equal(doc.querySelector('.load-comments'),null);
   });
 
@@ -257,7 +257,7 @@ async function main(){
     const baseline=path.join(scratch,'baseline');
     await fs.mkdir(baseline);
     const archive=path.join(scratch,'baseline.tar');
-    run(repo,'git','archive','--format=tar','--output='+archive,'v0.5.1');
+    run(repo,'git','archive','--format=tar','--output='+archive,'v0.6.1');
     run(baseline,'tar','-xf',archive);
     const previous=pack(baseline,scratch);
     const current=pack(repo,scratch);
@@ -269,16 +269,16 @@ async function main(){
 
     await verifyConfigurationTemplate(path.join(scratch,'fresh-template'),scratch,current);
     await writeFixture(site);
-    console.log('Installing and building v0.5.1 fixture.');
+    console.log('Installing and building v0.6.1 fixture.');
     install(site,scratch,previous);
     await addPosts(site);
     const before=await build(site);
-    await documentAt(site,'index.html',doc=>assert.match(doc.querySelector('.footer').textContent,/Milo 0\.5\.1/));
+    await documentAt(site,'index.html',doc=>assert.match(doc.querySelector('.footer').textContent,/Milo 0\.6\.1/));
     const assets=async()=>Promise.all(['css/milo.css','js/milo.js','js/reading.js','index.html','search.json'].map(async file=>(await fs.stat(path.join(site,'public',file))).size));
     const beforeAssets=await assets();
 
     install(site,scratch,current);
-    console.log('Installed the current package over v0.5.1. Checking configuration and generated routes.');
+    console.log('Installed the current package over v0.6.1. Checking configuration and generated routes.');
     assert.equal(await fs.readFile(path.join(site,'_config.milo.yml'),'utf8'),themeConfig);
     assert.equal(await fs.readFile(path.join(site,'_config.yml'),'utf8'),siteConfig+'zh-CN\n');
     const after=await build(site);

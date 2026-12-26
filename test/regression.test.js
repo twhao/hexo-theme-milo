@@ -32,7 +32,7 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
       await fs.mkdir(path.join(base,'source',layout),{recursive:true});
       await fs.writeFile(path.join(base,'source',layout,'index.md'),`---\ntitle: ${layout}\nlayout: ${layout}\n---\nHello`);
     }
-    await fs.writeFile(path.join(base,'_config.milo.yml'),'comment:\n  disqus:\n    shortname: milo-test\nreading:\n  lightbox: true\nimg:\n  responsive:\n    /images/cover.png: [/images/sample.webp, /images/missing.webp]\n    /images/milo-social.png: [/images/sample.webp]\n    /images/portrait.svg: [/images/missing.webp]\n');
+    await fs.writeFile(path.join(base,'_config.milo.yml'),'social:\n  telegram: https://t.me/example\n  rss: rss.xml\ncomment:\n  disqus:\n    shortname: milo-test\nreading:\n  progress: true\n  lightbox: true\nimg:\n  responsive:\n    /images/cover.png: [/images/sample.webp, /images/missing.webp]\n    /images/milo-social.png: [/images/sample.webp]\n    /images/portrait.svg: [/images/missing.webp]\n');
     for(const root of ['/','/demo/']){
       await fs.writeFile(path.join(base,'_config.yml'),`title: Test\nlanguage: zh-CN\ndescription: Site description\nauthor: Author\nurl: https://example.com${root==='/'?'':root.slice(0,-1)}\nroot: ${root}\ntheme: milo\nper_page: 2\narchive_generator:\n  per_page: 2\n  yearly: true\n  monthly: true\ncategory_generator:\n  per_page: 2\ntag_generator:\n  per_page: 2\n`);
       const hexo=new Hexo(base,{silent:true});
@@ -92,7 +92,19 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
           assert.equal(meta('twitter:title','name'),d.title);
           assert.equal(meta('twitter:description','name'),meta('og:description'));
           assert.equal(meta('twitter:image','name'),meta('og:image'));
+          assert.equal(d.querySelector('link[type="application/rss+xml"]').href,'https://example.com'+root+'rss.xml');
           assert.equal(d.querySelector('link[type="application/atom+xml"]').href,'https://example.com'+root+'atom.xml');
+        }
+        const rss=new JSDOM(await html('rss.xml'),{contentType:'application/xml'}).window.document;
+        assert.equal(rss.documentElement.getAttribute('version'),'2.0');
+        assert.equal(rss.querySelector('channel > link').textContent,'https://example.com'+root);
+        assert.equal(rss.querySelectorAll('channel > item').length,5);
+        assert.equal(rss.querySelector('item description').textContent,'Summary & intro');
+        for(const item of rss.querySelectorAll('item')){
+          const link=item.querySelector('link').textContent;
+          assert.ok(link.startsWith('https://example.com'+root));
+          assert.equal(item.querySelector('guid').textContent,link);
+          assert.ok(Number.isFinite(Date.parse(item.querySelector('pubDate').textContent)));
         }
         const atom=new JSDOM(await html('atom.xml'),{contentType:'application/xml'}).window.document;
         assert.equal(atom.querySelectorAll('entry').length,5);
@@ -105,6 +117,7 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
         const expected=`https://example.com${root}${post.replace(/index\.html$/,'')}`;
         assert.equal(doc.querySelector('[rel=canonical]').href,expected);
         assert.equal(doc.querySelector('.load-comments').dataset.url,expected);
+        assert.equal(doc.querySelector('.load-comments').dataset.identifier,expected);
         assert.equal(doc.title,'Post 1 | Test');
         assert.equal(doc.querySelector('meta[property="og:type"]').content,'article');
         assert.equal(doc.querySelector('meta[name=description]').content,'Summary & intro');
@@ -138,6 +151,7 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
         assert.equal((readingHTML('<img src="x" loading="eager">').match(/loading=/g)||[]).length,1);
         for(const route of ['tags','about'])assert.ok(doc.querySelector(`.navlinks a[href="${root}${route}/"]`));
         const home=new JSDOM(await html('index.html')).window.document;
+        assert.deepEqual([...home.querySelectorAll('.profile-social a')].map(a=>a.getAttribute('href')),['https://t.me/example',root+'rss.xml']);
         assert.equal(home.querySelector('.page-heading'),null);
         assert.equal(home.querySelectorAll('h1').length,1);
         assert.equal(home.querySelector('#main>h1.sr').textContent,'Test · 文章列表');
@@ -210,11 +224,25 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
         assert.equal(seo.call(context).description,'Body');
         const feeds=hexo.extend.helper.get('milo_feeds');
         const generateFeed=hexo.extend.generator.get('milo-feed');
+        const legacyId='https://example.com/old/?a=1&b=2';
+        const migrated={title:'Migrated',path:'post/new/',date:new Date(),content:'<p>A &#1; B 😀</p>',milo_feed_id:legacyId};
+        const migratedFeeds=await generateFeed({posts:{sort(){return this},limit(){return this},toArray(){return [migrated]}}});
+        for(const file of migratedFeeds){
+          const xml=new JSDOM(file.data,{contentType:'application/xml'}).window.document;
+          assert.equal(xml.querySelector('entry id, item guid').textContent,legacyId);
+          assert.equal(xml.querySelector('entry summary, item description').textContent,'A � B 😀');
+          const link=xml.querySelector('entry link, item link');
+          assert.equal(link.getAttribute('href') || link.textContent,'https://example.com'+root+'post/new/');
+          if(file.path==='rss.xml')assert.equal(xml.querySelector('guid').getAttribute('isPermaLink'),'false');
+        }
         const empty=await generateFeed({posts:hexo.locals.get('posts').limit(0)});
-        assert.doesNotThrow(()=>new JSDOM(empty.data,{contentType:'application/xml'}));
+        for(const file of empty)assert.doesNotThrow(()=>new JSDOM(file.data,{contentType:'application/xml'}));
         hexo.theme.config.feed.enable=false;
         assert.deepEqual(feeds(),[]);assert.deepEqual(await generateFeed({}),[]);
         hexo.theme.config.feed.enable=true;
+        hexo.extend.generator.register('rss',()=>[]);
+        assert.deepEqual(feeds(),[{path:'rss.xml',type:'application/rss+xml'}]);
+        assert.deepEqual(await generateFeed({}),[]);
         hexo.extend.generator.register('rss2',()=>[]);
         hexo.config.feed={type:'rss2',path:'updates.xml'};
         assert.deepEqual(feeds(),[{path:'updates.xml',type:'application/rss+xml'}]);
@@ -228,7 +256,7 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
       }finally{await hexo.exit();}
     }
     const normalThemeConfig=await fs.readFile(path.join(base,'_config.milo.yml'),'utf8');
-    await fs.writeFile(path.join(base,'_config.milo.yml'),normalThemeConfig.replace('reading:\n','reading:\n  progress: false\n')+'\nsidebar:\n  sticky: false\n');
+    await fs.writeFile(path.join(base,'_config.milo.yml'),normalThemeConfig.replace('  progress: true\n','')+'\nsidebar:\n  sticky: false\n');
     const disabled=new Hexo(base,{silent:true});
     try{
       await disabled.init();await disabled.call('generate');
@@ -380,6 +408,14 @@ test('Homepage summaries decode entities once and keep EJS HTML escaping',async(
         assert.equal(text('<p>'+encoded+'</p>'),expected);
         assert.equal(text('<b>Real markup</b>  &amp;  text'),'Real markup & text');
         assert.equal(text(null),'');
+        const excerpt=hexo.extend.helper.get('milo_excerpt');
+        assert.equal(excerpt({excerpt:'<br>',content:'<p>A</p><p>B</p>'}),'A B');
+        assert.equal(excerpt({excerpt:'a'.repeat(209)+'😀b'}),'a'.repeat(209)+'😀…');
+        const seo=hexo.extend.helper.get('milo_seo').call({
+          page:{path:'post/sample/',excerpt:'&lt;code&gt; &amp;lt;'},theme:{uiux:{},img:{}},
+          is_post:()=>true,config:{title:'Test',url:'https://example.com'},url_for:x=>x,full_url_for:x=>x
+        });
+        assert.equal(seo.description,'<code> &lt;');
         const html=await fs.readFile(path.join(base,'public/index.html'),'utf8'),doc=new JSDOM(html).window.document;
         const summaries=[...doc.querySelectorAll('.entry-copy>p')];assert.equal(summaries.length,2);
         for(const summary of summaries){assert.equal(summary.textContent,expected);assert.equal(summary.children.length,0)}

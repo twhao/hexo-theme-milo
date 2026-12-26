@@ -17,7 +17,7 @@
 
    | Method | Steps |
    | --- | --- |
-   | npm (recommended) | Run `npm install hexo-theme-milo` from the site root. npm installs Milo and its build dependencies. To pin this release, use `npm install hexo-theme-milo@0.6.1`. |
+   | npm (recommended) | Run `npm install hexo-theme-milo` from the site root. npm installs Milo and its build dependencies. To pin this release, use `npm install hexo-theme-milo@0.7.0`. |
    | Git | From the site root run `git clone https://github.com/twhao/hexo-theme-milo.git themes/milo`, then `npm install --prefix themes/milo --omit=dev`. To pin a version, list tags with `git -C themes/milo tag --list`, switch with `git -C themes/milo switch --detach <published-tag>`, and install that version's dependencies. |
    | Source archive | Choose a published version from the release page. Place the extracted directory containing `layout/`, `scripts/`, and `package.json` at `themes/milo/`, then run `npm install --prefix themes/milo --omit=dev`. Check that the archive has no extra enclosing folder inside `themes/milo/`. |
 
@@ -46,7 +46,13 @@
 
 ### Install from a local npm tarball
 
-For local development or offline installation, download `hexo-theme-milo-0.6.1.tgz` from the [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.6.1), or run `npm pack` in the theme source directory. Put the tarball in the Hexo site root and run `npm install ./hexo-theme-milo-0.6.1.tgz`. Offline installation requires the theme dependencies to be available in npm's cache.
+For local development or offline installation, download `hexo-theme-milo-0.7.0.tgz` from the [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.7.0), or run `npm pack` in the theme source directory. Put the tarball in the Hexo site root and run `npm install ./hexo-theme-milo-0.7.0.tgz`. Offline installation requires the theme dependencies to be available in npm's cache.
+
+### Optional short URLs
+
+Set `permalink: post/:post_key/` in the Hexo site’s `_config.yml`. Add `post_key: markdown` to the post header for `/post/markdown/`. Choose a distinct lowercase word or quoted number for each post. Keep it when changing filenames, dates or titles.
+
+Existing sites may skip this. Before migrating, map old URLs, fill in all keys, review post-level `permalink` overrides, set up 301 redirects and verify links, feeds, comments and sitemaps. See [site configuration](configuration.md#optional-post-permalinks).
 
 ### Build and deploy
 
@@ -107,9 +113,9 @@ Milo generates `404.html`. To customize it, put a complete HTML document at `sou
 
 ### Search and reading
 
-- **Search** is on by default. In `/search/` or the navigation bar, enter a phrase from a title, post body, or tag. The build creates a public `search.json`. The browser matches the contiguous query and highlights results. Set `search.enable: false` to turn off the index and navigation search. To remove the search page as well, move or delete its source file and rebuild.
+- **Search** is on by default. In `/search/` or the navigation bar, enter a phrase from a title, post body, or tag. The build creates a public `search.json`. Search matches a contiguous phrase within one field, including single characters and code, and shows newest matches first. Code line numbers are excluded. Set `search.enable: false` to turn off the index and navigation search. To remove the search page as well, move or delete its source file and rebuild.
 - **Table of contents** is on by default and follows post heading levels. It sits beside the article on desktop and can be expanded above the body at narrower widths. To hide it on a post, set `toc: false`.
-- **Reading progress** appears below the navigation by default. Use `reading.progress: false` to disable it site-wide.
+- **Reading progress** is off by default. Set `reading.progress: true` to show the bar below the navigation.
 - **Code copying** adds a copy button automatically to code blocks. If clipboard permissions block it, select and copy text manually. Use Markdown fenced code blocks with a language identifier when appropriate.
 - **Lightbox** is off by default. Set `reading.lightbox: true` to open supported article images by pointer or keyboard. Press Esc to close. Linked images keep their original destination. Set `lightbox: false` on a post, or add `data-no-lightbox` to an HTML image to exclude that image.
 - **Sticky sidebar** is on by default. Set `sidebar.sticky: false` to unpin recent posts and categories. The sidebar is hidden in single-column layouts.
@@ -132,18 +138,9 @@ Milo generates `404.html`. To customize it, put a complete HTML document at `sou
 
 ### Feeds and sharing
 
-- **Atom feed.** Milo generates `/atom.xml` with summaries of the latest 20 posts by default. Set `feed.limit` in the theme config to change the count, or `feed.enable: false` to disable it. If the site already has a feed generator, that plugin takes over output. Set the site `feed.path` according to its documentation.
-- **Subscription link.** `social.rss: true` links to the first available feed location. You can also supply an existing local or external feed URL. For RSS 2.0, run `npm install hexo-generator-feed` and use the site configuration below. Milo's built-in output uses Atom. [Hexo feed generator](https://github.com/hexojs/hexo-generator-feed)
-- **SEO and sharing.** Milo adds canonical URLs, descriptions, Open Graph, and Twitter Card metadata. Set `url`, `root`, `title`, and `description` in the site config. Posts use the excerpt first, then post `description`, body, and site description. The share image is selected from post `cover`, `thumbnail`, theme `seo.image`, avatar, and the bundled image in that order. Use a publicly accessible HTTPS URL for a remote share image.
-
-```yaml
-feed:
-  type: rss2
-  path: rss2.xml
-  limit: 20
-```
-
-After rebuilding, open `/rss2.xml` and check that your feed reader can parse it. This `feed` block belongs in the site's `_config.yml`. Keep `feed.enable: true` in the theme configuration to keep feed discovery links.
+- **Sharing and descriptions.** Images fall back from `cover` to `thumbnail`, theme `seo.image`, the avatar and finally the bundled image. Descriptions use the excerpt, post `description`, body or site description in that order. Set Hexo’s `url` and `root` for canonical and sharing URLs.
+- **Feeds.** Milo generates `atom.xml` and `rss.xml` (RSS 2.0) with summaries of the latest 20 posts. Adjust `feed.limit` or set `feed.enable: false` to disable built-in feeds and discovery. An installed feed generator takes precedence. Configure its `feed.path` in the site config.
+- **Subscription link.** Set `social.rss: rss.xml` for RSS under the site root, including subpaths. Use `true` for the first feed (Atom by default) or supply a full URL.
 
 ## Writing posts
 
@@ -178,7 +175,9 @@ console.log('Hello Milo');
 
 - `cover` sets the cover image. `thumbnail` is a compatible alternative, with `cover` taking priority. Both accept a site path or HTTP(S) image URL. With neither set, Milo leaves the cover empty.
 - The cover frame is 16:10. Use `cover_fit: cover` or omit the field to fill the frame. Use `contain` to show the full image. This setting only affects the list cover.
-- Put the summary above `<!-- more -->`. Milo prefers Hexo's excerpt, then extracts plain text from the body. It takes up to 210 characters and limits visible lines to fit the list layout.
+- Set `excerpt: A short introduction` in front matter or place `<!-- more -->` on its own line after the introduction. Choose one approach.
+- If the plain-text excerpt is empty, Milo extracts body text. It keeps up to 210 Unicode code points and adds an ellipsis when truncated. `description` does not set the list excerpt.
+- CSS shows up to four lines at 800px or below. Wider screens show up to five lines with a cover or four without. This does not truncate the article or search index.
 - Add descriptive alt text to Markdown images. You can set dimensions explicitly in HTML, for example `<img src="/images/reading.jpg" alt="Books on a desk" width="1200" height="750" class="milo-screenshot">`. Use the image's actual aspect ratio. Milo tries to detect dimensions for local images. Add width and height yourself for remote images when possible.
 - Set `toc`, `comments`, or `lightbox` to `false` to disable the corresponding feature on one post. Setting them to `true` still requires the site feature to be enabled or Disqus to be configured. See [all post and page fields](configuration.md#post-and-page-fields).
 
@@ -200,8 +199,10 @@ With subdirectory hosting, the Markdown renderer may change the body image's `sr
 
 ## Upgrade and uninstall
 
+When upgrading from v0.6.x, set `progress: true` under `reading` in the site’s `_config.milo.yml` to keep reading progress visible. Existing permalinks need no changes. Check that `feed.path` matches any external feed generator’s output.
+
 1. Back up the site's `_config.yml`, `_config.milo.yml`, `source/`, `package.json`, and lockfile. Move any settings you previously put in the theme directory to the site's `_config.milo.yml`.
-2. Update using your installation method. For npm, run `npm install hexo-theme-milo@latest` in the site root, or specify the published version you want, for example `npm install hexo-theme-milo@0.6.1`. For Git on the default branch, run `git -C themes/milo pull --ff-only`. To update a pinned version, run `git -C themes/milo fetch --tags` and switch to the chosen tag. Reinstall theme dependencies for either Git workflow. For a source archive, back up the old theme directory and replace it with the new one before installing dependencies.
+2. Update using your installation method. For npm, run `npm install hexo-theme-milo@latest` in the site root, or specify the published version you want, for example `npm install hexo-theme-milo@0.7.0`. For Git on the default branch, run `git -C themes/milo pull --ff-only`. To update a pinned version, run `git -C themes/milo fetch --tags` and switch to the chosen tag. Reinstall theme dependencies for either Git workflow. For a source archive, back up the old theme directory and replace it with the new one before installing dependencies.
 3. Run `npx hexo clean` and `npx hexo generate`. Check the homepage, a post, and your settings before deployment.
 4. To uninstall, first point the site's `theme` at a different installed theme. Run `npm uninstall hexo-theme-milo` for an npm install. For Git or an archive, move `themes/milo/` outside the site as a backup. You can keep the site configuration and source content.
 

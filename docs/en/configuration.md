@@ -36,6 +36,12 @@ archive_generator:
 
 See the [Hexo configuration reference](https://hexo.io/docs/configuration.html) for other site settings.
 
+### Optional post permalinks
+
+In the site’s `_config.yml`, set `permalink: post/:post_key/` and assign each post a unique `post_key: markdown` or `post_key: "1001"`. This uses Hexo variables. Keep it out of `_config.milo.yml`. Other permalink rules do not require this field.
+
+Use lowercase English letters only or digits only. Keep published keys stable. Check missing, duplicate or malformed keys and per-post `permalink` overrides at site build time. Milo does not enforce the rule.
+
 ## Theme configuration
 
 Edit `_config.milo.yml` in your site root. npm, Git, and source archive installs ship both the [English-commented template](../../_config.en.yml.example) and the [Chinese-commented template](../../_config.yml.example). Either one can be copied as-is. They share the same field order, default values, and examples for colors, navigation, and every recognized social platform. Keep your site-root file when upgrading. Milo supplies these options unless the table lists an external service or plugin.
@@ -53,16 +59,16 @@ Edit `_config.milo.yml` in your site root. npm, Git, and source archive installs
 | `footer.copyright_since` | integer | `0` | An earlier year produces a year range. Otherwise shows the current year. |
 | `search.enable` | boolean | `true` | Generates search.json and enables navigation search. Create the search page separately. |
 | `toc.enable` | boolean | `true` | Enables a heading-based table of contents. Disable on a post with toc: false. |
-| `reading.progress` | boolean | `true` | Reading progress below the navigation bar. |
+| `reading.progress` | boolean | `false` | Reading progress below the navigation bar. |
 | `reading.lightbox` | boolean | `false` | Article image preview. Disable on a post with lightbox: false. |
 | `sidebar.sticky` | boolean | `true` | Pins recent posts and categories in a two-column layout. |
 | `comment.disqus.shortname` | string | `""` | Registered Disqus shortname with letters, digits, and hyphens. Empty disables comments. Requires Disqus. |
-| `feed.enable` | boolean | `true` | Enables built-in Atom and feed discovery. A site feed generator takes precedence. |
-| `feed.limit` | positive integer | `20` | Latest entries in the built-in Atom feed. Other generators have their own limit. |
+| `feed.enable` | boolean | `true` | Enables built-in Atom and RSS 2.0 and feed discovery. A site feed generator takes precedence. |
+| `feed.limit` | positive integer | `20` | Latest entries in the built-in Atom and RSS 2.0 feed. Other generators have their own limit. |
 | `seo.image` | string | `""` | Default share image from a site path or HTTP(S) URL. Post covers take precedence, followed by this image and then the avatar. |
 | `menu` | mapping / null | `null` | Maps labels to site paths or HTTP(S) URLs in insertion order. null uses the default menu. {} hides menu links. |
 | `social` | mapping | `{}` | Author links. Supports the keys below and custom platform names with HTTP(S) URLs. |
-| `social.github` / `social.website` | string | — | GitHub or personal website link. |
+| `social.telegram` / `social.github` / `social.website` | string | — | Telegram, GitHub or personal website link. |
 | `social.email` | string | — | Email address or mailto: link. |
 | `social.rss` | string / boolean | — | Feed URL or true to link the first available feed. false or empty hides it. |
 
@@ -91,7 +97,7 @@ search:
 toc:
   enable: true
 reading:
-  progress: true
+  progress: false
   lightbox: true
 sidebar:
   sticky: true
@@ -112,7 +118,8 @@ menu:
 social:
   github: https://github.com/example
   email: reader@example.com
-  rss: true
+  telegram: https://t.me/example
+  rss: rss.xml
   website: https://example.com
 ```
 
@@ -124,6 +131,7 @@ Set these in the front matter at the top of the Markdown file. An omitted field 
 
 | Setting | Type | Default | Effect |
 | --- | --- | --- | --- |
+| `excerpt` | string | — | Custom list excerpt, preferred over the introduction. |
 | `cover` / `thumbnail` | string | — | Cover and share image from a site path or HTTP(S) URL. cover takes priority. |
 | `cover_fit` | string | `cover` | cover fills the frame. contain shows the entire image. |
 | `toc` | boolean | Inherits | false disables the table of contents. Requires the site switch and article headings when enabled. |

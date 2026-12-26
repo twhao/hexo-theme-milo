@@ -75,7 +75,7 @@ hexo.extend.helper.register('milo_nav_current',function(href){
 hexo.extend.helper.register('milo_social',function(){
   const values=this.theme.social;
   if(!values || typeof values!=='object')return [];
-  const platforms={github:'GitHub',mastodon:'Mastodon',bluesky:'Bluesky',linkedin:'LinkedIn',x:'X',youtube:'YouTube',instagram:'Instagram',bilibili:'Bilibili',weibo:'Weibo'};
+  const platforms={telegram:'Telegram',github:'GitHub',mastodon:'Mastodon',bluesky:'Bluesky',linkedin:'LinkedIn',x:'X',youtube:'YouTube',instagram:'Instagram',bilibili:'Bilibili',weibo:'Weibo'};
   return Object.entries(values).flatMap(([key,value])=>{
     if(key==='rss' && value===true)value=feedPaths()[0];
     if(key==='email' && typeof value==='string' && /^[^\s:@]+@[^\s:@]+$/.test(value))value='mailto:'+value;
@@ -95,14 +95,46 @@ hexo.extend.helper.register('milo_title',value=>{
     return isWordLike && /^\p{Script=Han}{2,6}$/u.test(segment)?'<span class="title-word">'+text+'</span>':text;
   }).join('');
 });
-const plainText=value=>unescapeHTML(stripHTML(String(value||''))).replace(/\s+/g,' ').trim();
+const plainText=value=>searchText(String(value || ''));
+function clipText(text,limit,suffix=''){
+  if(text.length<=limit)return text;
+  let count=0,offset=0;
+  for(const char of text){
+    if(count++===limit)return text.slice(0,offset)+suffix;
+    offset+=char.length;
+  }
+  return text;
+}
 hexo.extend.helper.register('milo_text',plainText);
+hexo.extend.helper.register('milo_excerpt',post=>clipText(plainText(post.excerpt) || plainText(post.content),210,'…'));
 hexo.extend.helper.register('milo_words',value=>(stripHTML(String(value||'')).match(/[\u3400-\u9fff]|[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)||[]).length);
+// 复用 hexo-util 3.3 / 4 的 HTML 解析器，兼容依赖未提升到站点根目录的安装。
+const {Parser}=require('node:module').createRequire(require.resolve('hexo-util'))('htmlparser2');
+const searchBlocks=new Set('address article aside blockquote br dd details div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main ol p pre section summary table td th tr ul'.split(' '));
+function searchText(html){
+  const chunks=[];
+  let skip=0;
+  new Parser({
+    onopentag(name,attrs){
+      if(skip || ['script','style','template','button'].includes(name) ||
+         (name==='td' && /(?:^|\s)gutter(?:\s|$)/.test(attrs.class)) ||
+         (name==='a' && /(?:^|\s)headerlink(?:\s|$)/.test(attrs.class))){
+        skip++;
+      }else if(searchBlocks.has(name))chunks.push(' ');
+    },
+    ontext(text){if(!skip)chunks.push(text)},
+    onclosetag(name){
+      if(skip)skip--;
+      else if(searchBlocks.has(name))chunks.push(' ');
+    }
+  },{decodeEntities:true}).end(html || '');
+  return chunks.join('').replace(/\s+/g,' ').trim();
+}
 hexo.extend.generator.register('milo-search',function(locals){
   if(hexo.theme.config.search?.enable===false)return [];
   const urlFor=hexo.extend.helper.get('url_for').bind(hexo);
   const posts=locals.posts.sort('date',-1).map(post=>({
-    title:post.title,url:urlFor(post.path),content:plainText(post.content),tags:post.tags.map(tag=>tag.name)
+    title:post.title,url:urlFor(post.path),content:searchText(post.content),tags:post.tags.map(tag=>tag.name)
   }));
   return {path:'search.json',data:JSON.stringify(posts)};
 });
@@ -117,7 +149,7 @@ hexo.extend.helper.register('milo_post_count',function(page,site){
   return site.posts.filter(post=>post.date.year()===Number(page.year) && (!page.month || post.date.month()+1===Number(page.month)) && (!page.day || post.date.date()===Number(page.day))).length;
 });
 
-const seoText=value=>unescapeHTML(stripHTML(Array.isArray(value)?value.join(' '):String(value || ''))).replace(/\s+/g,' ').trim();
+const seoText=value=>plainText(Array.isArray(value)?value.join(' '):value);
 hexo.extend.helper.register('milo_seo',function(){
   const {page,config,theme}=this,article=this.is_post();
   const t=this.milo_t;
@@ -136,36 +168,52 @@ hexo.extend.helper.register('milo_seo',function(){
   const image=page.cover || page.thumbnail || theme.seo?.image || theme.img.avatar || 'images/milo-social.png';
   // 本地图片先经过 url_for，适配 root 并避免重复子路径。
   const imageURL=new URL(this.url_for(image,{relative:false}),config.url.replace(/\/?$/,'/')).href;
-  return {title,description:seoText(description).slice(0,160),url:this.full_url_for(page.path.replace(/index\.html$/,'')),image:imageURL,type:article?'article':'website'};
+  return {title,description:clipText(description,160),url:this.full_url_for(page.path.replace(/index\.html$/,'')),image:imageURL,type:article?'article':'website'};
 });
 function hasFeedGenerator(){
-  return ['feed','atom','rss2'].some(name=>hexo.extend.generator.get(name));
+  return ['feed','atom','rss2','rss'].some(name=>hexo.extend.generator.get(name));
 }
 function feedPaths(){
   if(hexo.config.feed===false || hexo.config.feed?.enable===false || hexo.theme.config.feed?.enable===false)return [];
-  if(hasFeedGenerator())return [].concat(hexo.config.feed?.path || 'atom.xml');
-  return ['atom.xml'];
+  if(hasFeedGenerator()){
+    if(hexo.config.feed?.path)return [].concat(hexo.config.feed.path);
+    const generator=hexo.extend.generator;
+    const paths=[];
+    if(generator.get('atom') || generator.get('feed'))paths.push('atom.xml');
+    if(generator.get('rss') || generator.get('rss2'))paths.push('rss.xml');
+    return paths;
+  }
+  return ['atom.xml','rss.xml'];
 }
 hexo.extend.helper.register('milo_feeds',()=>{
   const types=hasFeedGenerator()?[].concat(hexo.config.feed?.type || []):[];
-  return feedPaths().map((path,index)=>({path,type:(types[index]?types[index]==='rss2':/rss/i.test(path))?'application/rss+xml':'application/atom+xml'}));
+  return feedPaths().map((path,index)=>({path,type:(types[index]?/^rss2?$/i.test(types[index]):/rss/i.test(path))?'application/rss+xml':'application/atom+xml'}));
 });
 hexo.extend.generator.register('milo-feed',function(locals){
   if(!feedPaths().length || hasFeedGenerator())return [];
-  const xml=value=>String(value || '').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+  const xml=value=>String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu,'\uFFFD').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
   const full=path=>hexo.extend.helper.get('full_url_for').call(hexo,path);
   const limit=Number(hexo.theme.config.feed?.limit) || 20;
   const posts=locals.posts.sort('date',-1).limit(Math.max(1,limit)).toArray();
   const updated=posts.reduce((latest,p)=>Math.max(latest,+p.updated || +p.date),0);
-  return {path:'atom.xml',data:'<?xml version="1.0" encoding="utf-8"?>'+
+  const summary=p=>xml(clipText(seoText(p.excerpt) || seoText(p.description) || seoText(p.content),300));
+  const rss={path:'rss.xml',data:'<?xml version="1.0" encoding="utf-8"?>'+
+    '<rss version="2.0"><channel><title>'+xml(hexo.config.title)+'</title><link>'+xml(full(''))+'</link><description>'+xml(hexo.config.description || hexo.config.title)+'</description>'+posts.map(p=>{
+      const url=xml(full(p.path.replace(/index\.html$/,'')));
+      const guid=p.milo_feed_id?xml(p.milo_feed_id):url;
+      return '<item><title>'+xml(p.title)+'</title><link>'+url+'</link><guid isPermaLink="'+(guid===url)+'">'+guid+'</guid><pubDate>'+new Date(+p.date).toUTCString()+'</pubDate><description>'+summary(p)+'</description></item>';
+    }).join('')+'</channel></rss>'};
+  const atom={path:'atom.xml',data:'<?xml version="1.0" encoding="utf-8"?>'+
     '<feed xmlns="http://www.w3.org/2005/Atom"><title>'+xml(hexo.config.title)+'</title><id>'+xml(full(''))+'</id><link href="'+xml(full(''))+'"/><link rel="self" href="'+xml(full('atom.xml'))+'"/><updated>'+new Date(updated).toISOString()+'</updated><author><name>'+xml(hexo.config.author || hexo.config.title)+'</name></author>'+posts.map(p=>{
       const url=full(p.path.replace(/index\.html$/,''));
-      return '<entry><title>'+xml(p.title)+'</title><id>'+xml(url)+'</id><link href="'+xml(url)+'"/><published>'+p.date.toISOString()+'</published><updated>'+(p.updated || p.date).toISOString()+'</updated><summary>'+xml(seoText(p.excerpt || p.description || p.content).slice(0,300))+'</summary></entry>';
+      return '<entry><title>'+xml(p.title)+'</title><id>'+xml(p.milo_feed_id || url)+'</id><link href="'+xml(url)+'"/><published>'+p.date.toISOString()+'</published><updated>'+(p.updated || p.date).toISOString()+'</updated><summary>'+summary(p)+'</summary></entry>';
     }).join('')+'</feed>'};
+  return [atom,rss];
 });
 
 // 图片元数据只读取本地资源，不访问网络。
-const fs=require('node:fs'),path=require('node:path'),{imageSize}=require('image-size');
+const fs=require('node:fs'),path=require('node:path'),sizeModule=require('image-size');
+const imageSize=sizeModule.imageSize || sizeModule;
 const imageCache=new Map();
 function localImageSize(src,context){
   try{

@@ -36,6 +36,12 @@ archive_generator:
 
 其他站点设置参阅 [Hexo 配置参考](https://hexo.io/docs/configuration.html)。
 
+### 可选的文章永久链接
+
+在站点根目录的 `_config.yml` 设置 `permalink: post/:post_key/`，每篇文章在 Front Matter 写入 `post_key: markdown` 或 `post_key: "1001"`。这是 Hexo 原生变量用法，勿写入 `_config.milo.yml`。未采用此规则时无需填写 `post_key`。
+
+标识只用小写英文字母或只用数字，发布后不变。站点构建时应检查缺失、重复、格式及已有单篇 `permalink` 覆盖，避免生成错误地址。主题不做强制校验。
+
 ## 主题配置
 
 修改站点根目录的 `_config.milo.yml`。npm、Git 和源码压缩包均附有[中文注释模板](../../_config.yml.example)和[英文注释模板](../../_config.en.yml.example)，可任选一份复制使用。两份模板的字段顺序、默认值和示例相同，包含配色、菜单和全部已识别的社交平台示例。升级时继续使用站点根目录中的原文件。除表中注明的服务或插件外，各选项由 Milo 提供。
@@ -53,16 +59,16 @@ archive_generator:
 | `footer.copyright_since` | 整数 | `0` | 较早年份显示为起止年份，其他值只显示当年。 |
 | `search.enable` | 布尔值 | `true` | 生成 search.json 和导航搜索按钮。搜索页需手动创建。 |
 | `toc.enable` | 布尔值 | `true` | 启用标题目录，单篇 toc: false 可关闭。 |
-| `reading.progress` | 布尔值 | `true` | 导航下沿的正文阅读进度。 |
+| `reading.progress` | 布尔值 | `false` | 导航下沿的正文阅读进度。 |
 | `reading.lightbox` | 布尔值 | `false` | 启用正文图片预览，单篇 lightbox: false 可关闭。 |
 | `sidebar.sticky` | 布尔值 | `true` | 双栏时吸附最近文章和分类。 |
 | `comment.disqus.shortname` | 字符串 | `""` | 填写已注册的 Disqus 标识，由字母、数字和连字符组成。留空停用，需要 Disqus。 |
-| `feed.enable` | 布尔值 | `true` | 启用内置 Atom 及订阅发现；站点订阅生成器优先。 |
-| `feed.limit` | 正整数 | `20` | 内置 Atom 包含的最新文章数。其他生成器有自己的数量设置。 |
+| `feed.enable` | 布尔值 | `true` | 启用内置 Atom 和 RSS 2.0 及订阅发现；站点订阅生成器优先。 |
+| `feed.limit` | 正整数 | `20` | 内置 Atom 和 RSS 2.0 包含的最新文章数。其他生成器有自己的数量设置。 |
 | `seo.image` | 字符串 | `""` | 默认分享图，可用站内路径或 HTTP(S) 地址，优先级低于封面且高于头像。 |
 | `menu` | 映射 / 空值 | `null` | 菜单标签映射到站内路径或 HTTP(S) URL，按填写顺序显示。null 使用默认菜单，{} 隐藏链接。 |
 | `social` | 映射 | `{}` | 作者链接。支持以下子键以及自定义平台名，其他平台链接可填写 HTTP(S) URL。 |
-| `social.github` / `social.website` | 字符串 | — | GitHub 或个人网站链接。 |
+| `social.telegram` / `social.github` / `social.website` | 字符串 | — | Telegram、GitHub 或个人网站链接。 |
 | `social.email` | 字符串 | — | 邮箱地址或 mailto: 链接。 |
 | `social.rss` | 字符串 / 布尔值 | — | 订阅 URL 或 true，后者链接首个已有订阅地址。false 或空值隐藏。 |
 
@@ -91,7 +97,7 @@ search:
 toc:
   enable: true
 reading:
-  progress: true
+  progress: false
   lightbox: true
 sidebar:
   sticky: true
@@ -112,7 +118,8 @@ menu:
 social:
   github: https://github.com/example
   email: reader@example.com
-  rss: true
+  telegram: https://t.me/example
+  rss: rss.xml
   website: https://example.com
 ```
 
@@ -124,6 +131,7 @@ Disqus 注册、订阅入口和分享图见[使用指南](README.md#功能配置
 
 | 字段 | 类型 | 默认值 | 实际作用 |
 | --- | --- | --- | --- |
+| `excerpt` | 字符串 | — | 自定义列表摘要，优先于正文导语。 |
 | `cover` / `thumbnail` | 字符串 | — | 封面与分享图，可用站内路径或 HTTP(S) URL，cover 优先。 |
 | `cover_fit` | 字符串 | `cover` | cover 填满画框，contain 保留整图。 |
 | `toc` | 布尔值 | 继承 | false 关闭单篇目录。启用时需要全站开关及正文标题。 |

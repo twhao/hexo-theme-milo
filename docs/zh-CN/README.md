@@ -17,7 +17,7 @@
 
    | 方式 | 操作 |
    | --- | --- |
-   | npm（推荐） | 在站点根目录运行 `npm install hexo-theme-milo`，npm 会安装主题及其构建依赖。需要固定此版本时，运行 `npm install hexo-theme-milo@0.6.1`。 |
+   | npm（推荐） | 在站点根目录运行 `npm install hexo-theme-milo`，npm 会安装主题及其构建依赖。需要固定此版本时，运行 `npm install hexo-theme-milo@0.7.0`。 |
    | Git | 在站点根目录运行 `git clone https://github.com/twhao/hexo-theme-milo.git themes/milo`，再运行 `npm install --prefix themes/milo --omit=dev`。克隆后可用 `git -C themes/milo tag --list` 查看可用标签，并用 `git -C themes/milo switch --detach <已发布的标签>` 固定版本，再安装该版本依赖。 |
    | 源码压缩包 | 从版本下载页选择已发布版本。将包含 `layout/`、`scripts/`、`package.json` 的解压目录放在 `themes/milo/`，再执行 `npm install --prefix themes/milo --omit=dev`。展开后避免多套一层同名目录。 |
 
@@ -46,7 +46,13 @@
 
 ### 从本地 npm 包安装
 
-本地开发或离线安装时，可从 [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.6.1) 下载 `hexo-theme-milo-0.6.1.tgz`，也可在主题源码目录运行 `npm pack` 生成包。将包放到 Hexo 站点根目录，再运行 `npm install ./hexo-theme-milo-0.6.1.tgz`。离线安装要求主题依赖已在 npm 缓存中。
+本地开发或离线安装时，可从 [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.7.0) 下载 `hexo-theme-milo-0.7.0.tgz`，也可在主题源码目录运行 `npm pack` 生成包。将包放到 Hexo 站点根目录，再运行 `npm install ./hexo-theme-milo-0.7.0.tgz`。离线安装要求主题依赖已在 npm 缓存中。
+
+### 可选的短链接
+
+新站可在 Hexo 站点根目录的 `_config.yml` 中设置 `permalink: post/:post_key/`。在每篇文章头部添加 `post_key: markdown`，即可生成 `/post/markdown/`。每篇换用独立的英文单词或数字字符串。改标题、日期或文件名时保留标识。
+
+已有站点可跳过此步。如需迁移，先保存旧链接对照表、补齐标识并处理单篇 `permalink`，再设置 301 跳转，检查站内链接、订阅、评论和站点地图。详见[站点配置](configuration.md#可选的文章永久链接)。
 
 ### 构建与部署
 
@@ -107,9 +113,9 @@ Milo 自动生成 `404.html`。如需自定义，创建 `source/404.html` 放完
 
 ### 搜索与阅读
 
-- **搜索**默认开启。在 `/search/` 或导航栏搜索中输入标题、正文或标签里的文字。构建生成公开的 `search.json`，浏览器按连续查询词匹配并高亮结果。无需远程服务。设 `search.enable: false` 可关闭索引和导航搜索；如果也想移除搜索页面，删除或移走站点的搜索页源文件后重新构建。
+- **搜索**默认开启。在 `/search/` 或导航栏搜索中输入标题、正文或标签里的文字。构建生成公开的 `search.json`，浏览器按连续查询词匹配并高亮结果。支持单字符和代码搜索，按发布日期从新到旧显示。代码行号不会进入索引。无需远程服务。设 `search.enable: false` 可关闭索引和导航搜索；如果也想移除搜索页面，删除或移走站点的搜索页源文件后重新构建。
 - **目录**默认开启，使用文章标题层级生成。桌面显示在正文旁，较窄视口可展开正文顶部目录。单篇文章设置 `toc: false` 可隐藏。
-- **阅读进度**默认在导航下显示，可通过 `reading.progress: false` 全站关闭。
+- **阅读进度**默认关闭。设置 `reading.progress: true` 后，导航下方会显示阅读进度条。
 - **代码复制**自动为代码块添加按钮。点击即可复制代码，剪贴板权限受限时可手动选择文本。正文可使用带语言标记的 Markdown 围栏代码。
 - **灯箱**默认关闭，设置 `reading.lightbox: true` 后可点击或用键盘打开支持的正文图片，按 Esc 关闭。已有链接的图片保留原目标。用 `lightbox: false` 关闭单篇文章的灯箱，或在 HTML 图片上加 `data-no-lightbox` 排除单张图。
 - **侧栏吸附**默认开启，用 `sidebar.sticky: false` 关闭最近文章和分类区域的吸附。单栏布局不显示侧栏。
@@ -132,18 +138,9 @@ Milo 自动生成 `404.html`。如需自定义，创建 `source/404.html` 放完
 
 ### Atom、RSS 与分享信息
 
-- **订阅**默认生成 `/atom.xml`，包含最新 20 篇文章的摘要。在主题配置用 `feed.limit` 修改数量，或用 `feed.enable: false` 关闭。若已有站点订阅生成器，由它负责输出，并按站点插件文档配置 `feed.path`。
-- **订阅入口**用 `social.rss: true` 链接到已有的第一个订阅地址。也可填现成的站内或外部订阅 URL。需要 RSS 2.0 文件时，运行 `npm install hexo-generator-feed`，在站点配置使用下方示例。Milo 自带的文件格式是 Atom。[Hexo 订阅生成器](https://github.com/hexojs/hexo-generator-feed)
-- **SEO 与分享**自动生成 canonical、描述、Open Graph 和 Twitter Card。正确配置站点的 `url`、`root`、`title`、`description`。文章描述优先使用摘要，再用文章 `description`、正文和站点描述。分享图按文章 `cover`、`thumbnail`、主题 `seo.image`、头像、内置图片顺序选择。远程分享图使用可公开访问的 HTTPS 地址。
-
-```yaml
-feed:
-  type: rss2
-  path: rss2.xml
-  limit: 20
-```
-
-重新生成后打开 `/rss2.xml`，确认订阅读取器可解析。这个 `feed` 区块位于站点 `_config.yml`。保留主题配置中的 `feed.enable: true` 可继续输出订阅发现链接。
+- **分享与描述** 文章分享图依次取 `cover`、`thumbnail`、主题 `seo.image`、头像和内置图片。描述优先取摘要、文章 `description`、正文，再回退到站点描述。请正确设置 Hexo 的 `url` 和 `root`，生成正式的 Canonical 与分享链接。
+- **订阅**默认生成 `atom.xml` 和 `rss.xml`（RSS 2.0），各包含最新 20 篇文章的摘要。用 `feed.limit` 调整数量。已有站点订阅生成器时，Milo 使用其 `feed.path`，不重复生成。`feed.enable: false` 关闭内置生成和订阅发现。
+- **订阅入口**设置 `social.rss: rss.xml` 可链接内置 RSS，自动适配站点子路径。`true` 仍链接首个订阅（默认 Atom），也可填写完整 URL。
 
 ## 文章写作
 
@@ -178,7 +175,9 @@ console.log('Hello Milo');
 
 - `cover` 指定封面，`thumbnail` 是兼容字段，二者同时设置时优先取 `cover`。封面可使用站内路径或 HTTP(S) 图片地址。无封面字段时首页不会自动选取正文第一张图。
 - 首页封面比例为 16:10。省略 `cover_fit` 或用 `cover` 时填满画框；`contain` 保留整张图片。正文图片不受封面模式影响。
-- 将摘要放在 `<!-- more -->` 之前。Milo 优先使用 Hexo 摘要，其次从正文提取纯文本，最多取 210 个字符，较长内容在列表中还会按版面限行。
+- 在文章头部填写 `excerpt: 一句话介绍文章`，或在正文导语后单独放一行 `<!-- more -->`。前者适合单独撰写摘要，后者复用正文开头。两者任选其一。
+- 列表优先使用 Hexo 摘要，去除标记后为空时从正文提取纯文本。构建时最多保留 210 个 Unicode 码点，超出时追加省略号。`description` 用于页面描述，不能替代列表摘要。
+- CSS 再按版面限行。宽度不超过 800px 时最多四行，较宽屏幕有封面最多五行、无封面最多四行。不同字体和屏宽下可见字数不同，不影响正文或搜索索引。
 - 正文 Markdown 图片应带描述性替代文本。对截图可用 HTML 指定尺寸，例如 `<img src="/images/reading.jpg" alt="书桌上的书" width="1200" height="750" class="milo-screenshot">`。尺寸应与实际纵横比一致。Milo 尝试读取本地图像尺寸，远程图可自行填写宽高。
 - `toc`、`comments`、`lightbox` 设为 `false` 可关闭单篇功能。设为 `true` 时仍依赖全站开关或有效 Disqus 配置。全部文章字段及默认行为见[配置参考](configuration.md#文章与页面字段)。
 
@@ -200,8 +199,10 @@ img:
 
 ## 升级与卸载
 
+从 v0.6.x 升级时，如需保留阅读进度，请在站点 `_config.milo.yml` 的 `reading` 下设置 `progress: true`。无需改动现有文章地址。使用自定义订阅生成器时，检查站点 `feed.path` 与输出路径一致。
+
 1. 备份站点 `_config.yml`、`_config.milo.yml`、`source/`、`package.json` 和锁文件。把以前直接写在主题目录中的设置迁到站点的 `_config.milo.yml`。
-2. 按安装方式更新。npm 用户在站点根目录运行 `npm install hexo-theme-milo@latest`，或指定已发布的版本，例如 `npm install hexo-theme-milo@0.6.1`。Git 默认分支可运行 `git -C themes/milo pull --ff-only`，固定版本先 `git -C themes/milo fetch --tags` 再切到选定标签。两种 Git 更新都需重新安装主题依赖。压缩包方式先备份旧目录，再换成新目录并安装依赖。
+2. 按安装方式更新。npm 用户在站点根目录运行 `npm install hexo-theme-milo@latest`，或指定已发布的版本，例如 `npm install hexo-theme-milo@0.7.0`。Git 默认分支可运行 `git -C themes/milo pull --ff-only`，固定版本先 `git -C themes/milo fetch --tags` 再切到选定标签。两种 Git 更新都需重新安装主题依赖。压缩包方式先备份旧目录，再换成新目录并安装依赖。
 3. 运行 `npx hexo clean` 和 `npx hexo generate`，检查首页、文章和配置后再部署。
 4. 卸载前先将站点 `theme` 改为另一个已安装的主题。npm 安装可运行 `npm uninstall hexo-theme-milo`。Git 或压缩包安装可将 `themes/milo/` 移到站点外保留备份。站点的 `_config.milo.yml` 和源内容可保留。
 
