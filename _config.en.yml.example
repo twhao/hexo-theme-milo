@@ -1,4 +1,4 @@
-# Milo complete theme configuration · v0.6.0
+# Milo complete theme configuration
 # Copy this file to the Hexo site root as _config.milo.yml.
 # All active values match the theme defaults. Examples are commented out.
 # To replace an empty menu, social, or image mapping, remove the empty setting
@@ -24,7 +24,7 @@ uiux:
   # or 'seagreen'. Quote color strings, especially those starting with #.
   # Dark mode keeps the theme's dark palette. Check text contrast after customization.
   primary_color: null # Default light #2866a5, dark #8db8e8. Example '#315c46'
-  link_color: null # Default light #2866a5, dark #8db8e8. Example '#215c4a'
+  link_color: null # Default light #184d83, dark #a1caf8. Example '#215c4a'
   bg_color: null # Default light #f8f8f8, dark #181b20. Example '#edf3ee'
 
 # Avatar, article images, and covers
@@ -32,6 +32,7 @@ img:
   # The default '' hides the avatar. Reference files under source/images/ as /images/ paths.
   # For example, '/images/avatar.png' or 'https://example.com/avatar.png'.
   avatar: ''
+  avatar_shape: circle # Use original to keep the image shape.
   # Responsive WebP mapping. The default {} uses the original images.
   # Each key is the original image's actual reference in the cover or article.
   # Each value is a list of pre-generated local WebP paths. Put variants under
@@ -110,6 +111,12 @@ reading:
 sidebar:
   # true (default) pins recent posts and categories in two-column layouts. false unpins them.
   sticky: true
+  # Show the social links in the sidebar profile.
+  show_social: false
+about:
+  # Show the same links below the bio on the about page.
+  show_social: true
+  show_heading: true # Set to false to hide both visible headings and keep an accessible title.
 
 # Disqus comments
 comment:

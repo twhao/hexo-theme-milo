@@ -11,12 +11,19 @@
     try{heading=document.getElementById(decodeURIComponent(link.hash.slice(1)))}catch(e){}
     if(!heading)return;
     event.preventDefault();
+    // Closing the directory changes document height before the browser saves its position.
+    if(location.hash!==link.hash)history.replaceState({...history.state,miloTocScroll:scrollY},'');
     mobileTOC.open=false;
     heading.setAttribute('tabindex','-1');
     heading.focus({preventScroll:true});
     heading.scrollIntoView({block:'start'});
     // 保留正常锚点 URL 和浏览器返回行为。
     if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+  });
+
+  if(mobileTOC)addEventListener('popstate',event=>{
+    const position=event.state?.miloTocScroll;
+    if(Number.isFinite(position))requestAnimationFrame(()=>scrollTo({top:position,behavior:'instant'}));
   });
 
   function codeText(block){

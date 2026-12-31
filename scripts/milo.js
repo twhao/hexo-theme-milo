@@ -301,4 +301,8 @@ hexo.extend.generator.register('milo-empty-index',function(locals){
   return {path:route,layout:index.layout,data:{__index:true,posts:locals.posts}};
 });
 
-hexo.extend.helper.register('milo_versions', () => ({hexo: hexo.version, milo: require('../package.json').version}));
+hexo.extend.helper.register('milo_versions', () => {
+  const milo=require('../package.json').version;
+  const miloLabel=milo.replace(/^(\d+\.\d+\.\d+)-beta(?=$|\.)/, 'v$1 Beta');
+  return {hexo: hexo.version, milo, miloLabel};
+});

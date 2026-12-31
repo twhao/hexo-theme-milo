@@ -25,6 +25,7 @@ Milo 是基于 Hexo、EJS、原生 CSS 和 JavaScript 的轻量主题，不使�
 
 ## 文档与汇报
 
+- 更新 README、CHANGELOG 或编写 GitHub Release 时，统一使用通俗、准确、简洁的简体中文，遵循 [发布说明模板](docs/releases/TEMPLATE.md) 中的既定格式。README 提供使用说明，CHANGELOG 记录版本历史，GitHub Release 介绍本次更新。沿用现有模板和文档结构，不重复创建发布模板，也不在每次版本更新时重新设计文档结构。
 - 仅当长期开发规则变化时更新 `AGENTS.md`；仅当架构、功能、设计规范或项目状态有实质变化时更新 `PROJECT_CONTEXT.md`。
 - `VERIFICATION.md` 只记录重要验证结论、风险和已知问题；L1 小改动一般不更新文档，避免流水账。
 - 完成后简要说明**改了什么、做了哪些必要验证、还有什么风险**。保持终端输出精简，不打印整份源码或重复历史测试记录。

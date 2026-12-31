@@ -151,7 +151,10 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
         assert.equal((readingHTML('<img src="x" loading="eager">').match(/loading=/g)||[]).length,1);
         for(const route of ['tags','about'])assert.ok(doc.querySelector(`.navlinks a[href="${root}${route}/"]`));
         const home=new JSDOM(await html('index.html')).window.document;
-        assert.deepEqual([...home.querySelectorAll('.profile-social a')].map(a=>a.getAttribute('href')),['https://t.me/example',root+'rss.xml']);
+        assert.equal(home.querySelector('.profile-social'),null);
+        const about=new JSDOM(await html('about/index.html')).window.document;
+        assert.deepEqual([...about.querySelectorAll('.profile-social a')].map(a=>a.getAttribute('href')),['https://t.me/example',root+'rss.xml']);
+        assert.deepEqual([...about.querySelectorAll('.profile-social a')].map(a=>a.dataset.tooltip),['Telegram','订阅博客']);
         assert.equal(home.querySelector('.page-heading'),null);
         assert.equal(home.querySelectorAll('h1').length,1);
         assert.equal(home.querySelector('#main>h1.sr').textContent,'Test · 文章列表');
@@ -161,7 +164,7 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
           assert.ok(other.querySelector('.page-heading h1'),route+' keeps its heading');
         }
         assert.ok(home.querySelector('.footer').textContent.includes('Hexo '+hexo.version));
-        assert.ok(home.querySelector('.footer').textContent.includes('Milo '+require('../package.json').version));
+        assert.ok(home.querySelector('.footer').textContent.includes('Milo '+require('../package.json').version.replace(/^(\d+\.\d+\.\d+)-beta(?=$|\.)/,'v$1 Beta')));
         const sticky=home.querySelector('.sidebar>.sidebar-sticky.is-sticky');
         assert.ok(sticky);
         assert.equal(sticky.querySelector('.profile'),null);
@@ -256,12 +259,15 @@ test('Hexo builds: canonical, Disqus, pagination totals and navigation',async()=
       }finally{await hexo.exit();}
     }
     const normalThemeConfig=await fs.readFile(path.join(base,'_config.milo.yml'),'utf8');
-    await fs.writeFile(path.join(base,'_config.milo.yml'),normalThemeConfig.replace('  progress: true\n','')+'\nsidebar:\n  sticky: false\n');
+    await fs.writeFile(path.join(base,'_config.milo.yml'),normalThemeConfig.replace('  progress: true\n','')+'\nsidebar:\n  sticky: false\n  show_social: true\nabout:\n  show_social: false\n');
     const disabled=new Hexo(base,{silent:true});
     try{
       await disabled.init();await disabled.call('generate');
       const doc=new JSDOM(await fs.readFile(path.join(base,'public/index.html'),'utf8')).window.document;
       assert.ok(doc.querySelector('.sidebar>.profile'));
+      assert.equal(doc.querySelectorAll('.profile-social a').length,2);
+      const about=new JSDOM(await fs.readFile(path.join(base,'public/about/index.html'),'utf8')).window.document;
+      assert.equal(about.querySelector('.profile-social'),null);
       assert.ok(doc.querySelector('.sidebar-sticky'));
       assert.equal(doc.querySelector('.sidebar-sticky.is-sticky'),null);
       assert.equal(doc.querySelectorAll('.sidebar-sticky>.side-section').length,2);
@@ -332,8 +338,47 @@ test('compact author identity uses existing configuration and escapes text',asyn
   for(const [current,author,avatar,slogan,visible] of [[1,'作者','','',true],[2,'作者','','',false],[1,'','','',false],[1,'','/avatar.svg','',true],[1,'','',[],false]]){
     const data={config:{author,title:'示例站点'},theme:{img:{avatar},uiux:{slogan}},page:{current,posts:{each(){}}}};
     const markup=ejs.render(index,{...data,milo_t:translate,partial:name=>name==='_parts/identity'?ejs.render(template,{...data,url_for:p=>p}):''});
-    const dom=new JSDOM(markup);assert.equal(!!dom.window.document.querySelector('.mobile-identity'),visible);dom.window.close();
+    const dom=new JSDOM(markup);
+    assert.equal(dom.window.document.querySelector('.post-list').classList.contains('is-home'),current===1);
+    assert.equal(!!dom.window.document.querySelector('.mobile-identity'),visible);
+    dom.window.close();
   }
+});
+
+test('TOC tracks both copies at the scroll boundary and restores heading tracking above it',async()=>{
+  const toc='<nav class="toc"><a href="#first">First</a><a href="#last">Last</a><a href="#missing">Missing</a></nav>';
+  const dom=new JSDOM(toc+toc+'<article id="post-content"><h2 id="first"></h2><h3 id="last"></h3></article>',{
+    url:'https://example.com/',runScripts:'outside-only'
+  });
+  const {window:w}=dom;
+  const d=w.document,root=d.documentElement;
+  w.matchMedia=()=>({matches:false,addEventListener(){}});
+  w.innerHeight=800;
+  w.devicePixelRatio=1.25;
+  let height=800,frame;
+  Object.defineProperty(root,'scrollHeight',{get:()=>Math.round(height)});
+  root.getBoundingClientRect=()=>({height,bottom:height-w.scrollY});
+  d.getElementById('last').getBoundingClientRect=()=>({top:120});
+  w.requestAnimationFrame=callback=>{frame=callback};
+  w.eval(await fs.readFile(path.join(theme,'source/js/milo.js'),'utf8'));
+  const active=()=>[...d.querySelectorAll('.toc a[aria-current="location"]')].map(a=>a.hash);
+  function scroll(y){
+    w.scrollY=y;
+    w.dispatchEvent(new w.Event('scroll'));
+    frame();
+  }
+  assert.deepEqual(active(),['#first','#first']);
+  height=1200.3;
+  scroll(399.2);
+  assert.deepEqual(active(),['#first','#first']);
+  scroll(400);
+  assert.deepEqual(active(),['#last','#last']);
+  scroll(399.2);
+  assert.deepEqual(active(),['#first','#first']);
+  d.getElementById('last').getBoundingClientRect=()=>({top:10});
+  scroll(300);
+  assert.deepEqual(active(),['#last','#last']);
+  dom.window.close();
 });
 
 test('search disclosure preserves drafts, focus and existing GET search',async()=>{
@@ -362,7 +407,7 @@ test('appearance keyboard navigation and focus lifecycle',async()=>{
   const ejs=require('ejs');
   const markup=ejs.render(header,{...headerLocals,config:{title:'Test'},theme:{search:{enable:false}},page:{path:''},url_for:p=>p});
   const dom=new JSDOM(markup+'<button id="outside">Outside</button>',{url:'https://example.com',runScripts:'outside-only'});
-  const {window:w}=dom;let systemChange;const system={matches:false,addEventListener(type,listener){systemChange=listener}};w.matchMedia=()=>system;
+  const {window:w}=dom;let systemChange;const system={matches:false,addEventListener(type,listener){systemChange=listener}};w.matchMedia=query=>query.includes('color-scheme')?system:{matches:false,addEventListener(){}};
   w.document.body.dataset.miloMessages ||= JSON.stringify(require('../languages/zh-CN.json').milo);
   w.eval(await fs.readFile(path.join(theme,'source/js/milo.js'),'utf8'));
   const d=w.document,toggle=d.querySelector('.appearance-button'),menu=d.querySelector('.appearance-menu'),choices=[...menu.querySelectorAll('button')];

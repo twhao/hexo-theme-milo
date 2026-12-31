@@ -8,6 +8,7 @@ uiux:
   bg_color: null
 img:
   avatar: ''
+  avatar_shape: circle
   responsive: {}
 head:
   favicon:
@@ -39,6 +40,10 @@ reading:
 # 双栏布局吸附最近文章与分类区域。
 sidebar:
   sticky: true
+  show_social: false
+about:
+  show_social: true
+  show_heading: true
 
 # 留空使用内置导航；自定义时按填写顺序显示，标签可自由命名。
 menu: null

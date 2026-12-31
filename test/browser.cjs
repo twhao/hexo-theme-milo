@@ -202,7 +202,7 @@ async function until(check,label){const started=Date.now();for(let i=0;i<100;i++
     }
     if(process.env.MILO_TEST_SEARCH_ONLY==='1'){
       for(const width of [1280,390,360]){
-        await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
+        await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<801});
         await navigate('search/');
         for(const mode of ['light','dark']){
           await evaluate('localStorage.setItem("milo-appearance",'+JSON.stringify(mode)+')');
@@ -221,7 +221,7 @@ async function until(check,label){const started=Date.now();for(let i=0;i<100;i++
         // 只改变文章内容，保留原滚动条。
         main.style.minHeight=main.getBoundingClientRect().height+'px';const first=document.createElement('article');first.className='entry';main.replaceChildren(first,entry);
         const copy=entry.querySelector('.entry-copy'),cover=entry.querySelector('.cover'),img=cover.querySelector('img');
-        const measure=()=>{const r=cover.getBoundingClientRect(),i=img.getBoundingClientRect(),c=copy.getBoundingClientRect(),e=entry.getBoundingClientRect(),style=getComputedStyle(cover),row=getComputedStyle(entry);return {width:r.width,height:r.height,imageHeight:i.height,top:r.top,imageTop:i.top,copyTop:c.top,copyHeight:c.height,copyWidth:c.width,titleWidth:copy.querySelector('h2').getBoundingClientRect().width,titleBottom:copy.querySelector('h2').getBoundingClientRect().bottom,summaryTop:copy.querySelector('p').getBoundingClientRect().top,summaryHeight:copy.querySelector('p').getBoundingClientRect().height,coverBottom:r.bottom,left:r.left,align:style.alignSelf,overflow:style.overflow,radii:[style.borderTopLeftRadius,style.borderTopRightRadius,style.borderBottomLeftRadius,style.borderBottomRightRadius],fit:getComputedStyle(img).objectFit,rowHeight:e.height,expectedHeight:Math.max(c.height,r.height)+parseFloat(row.paddingBottom)+parseFloat(row.borderBottomWidth),gap:row.gap,padding:row.paddingBottom,margin:row.marginBottom}};
+        const measure=()=>{const r=cover.getBoundingClientRect(),i=img.getBoundingClientRect(),c=copy.getBoundingClientRect(),e=entry.getBoundingClientRect(),style=getComputedStyle(cover),row=getComputedStyle(entry);return {width:r.width,height:r.height,imageHeight:i.height,top:r.top,imageTop:i.top,copyTop:c.top,metaTop:copy.querySelector('.meta').getBoundingClientRect().top,copyHeight:c.height,copyWidth:c.width,titleWidth:copy.querySelector('h2').getBoundingClientRect().width,titleBottom:copy.querySelector('h2').getBoundingClientRect().bottom,summaryTop:copy.querySelector('p').getBoundingClientRect().top,summaryHeight:copy.querySelector('p').getBoundingClientRect().height,coverBottom:r.bottom,left:r.left,align:style.alignSelf,overflow:style.overflow,radii:[style.borderTopLeftRadius,style.borderTopRightRadius,style.borderBottomLeftRadius,style.borderBottomRightRadius],fit:getComputedStyle(img).objectFit,rowHeight:e.height,expectedHeight:Math.max(c.height,r.height)+parseFloat(row.paddingBottom)+parseFloat(row.borderBottomWidth),gap:row.gap,columnGap:getComputedStyle(copy).columnGap,padding:row.paddingBottom,margin:row.marginBottom}};
         const results=[];
         for(const fit of ['cover','contain'])for(const [w,h] of [[1200,400],[300,900],[600,600]]){
           cover.classList.toggle('cover-contain',fit==='contain');
@@ -239,8 +239,12 @@ async function until(check,label){const started=Date.now();for(let i=0;i<100;i++
       for(const {fit,variants} of cases.results){const first=variants[0];for(const item of variants){
         assert.equal(item.align,'center');assert.equal(item.fit,fit);assert.equal(item.overflow,'hidden');assert.ok(item.radii.every(r=>parseFloat(r)>0));
         assert.ok(Math.abs(item.height-item.imageHeight)<1);assert.ok(Math.abs(item.top-item.imageTop)<1);assert.ok(Math.abs(item.width/item.height-16/10)<0.02);
-        if(width<=800){assert.ok(Math.abs(item.width-item.copyWidth)<1);assert.ok(Math.abs(item.titleWidth-item.copyWidth)<1);assert.ok(item.top>=item.titleBottom+13);assert.ok(item.summaryTop>=item.coverBottom+13)}
-        if(width>800){assert.ok(Math.abs(item.titleWidth-item.copyWidth)<1,'Title uses full row');assert.ok(item.top>=item.titleBottom-1,'Cover below title');assert.ok(Math.abs(item.top+item.height/2-item.summaryTop-item.summaryHeight/2)<1,'Cover centered with summary');}
+        if(width<600){assert.ok(Math.abs(item.width-item.copyWidth)<1);assert.ok(Math.abs(item.titleWidth-item.copyWidth)<1);assert.ok(item.top>=item.titleBottom+13);assert.ok(item.summaryTop>=item.coverBottom+13)}
+        if(width>=600){
+          assert.ok(Math.abs(item.titleWidth+item.width+parseFloat(item.columnGap)-item.copyWidth)<1,'Title stays in the text column');
+          assert.ok(Math.abs(item.top+item.coverBottom-item.metaTop-item.summaryTop-item.summaryHeight)<1,'Cover is centered on the text group');
+          assert.ok(item.summaryTop-item.titleBottom>=12 && item.summaryTop-item.titleBottom<=16);
+        }
         for(const key of ['width','height','left','gap','padding','margin'])assert.equal(item[key],first[key],key+' varies with copy length');
         assert.ok(Math.abs(item.rowHeight-item.expectedHeight)<1,'Row should size naturally');
       }}
@@ -322,16 +326,30 @@ async function until(check,label){const started=Date.now();for(let i=0;i<100;i++
       assert.deepEqual(errors,[]);console.log('Passed screenshot image viewport/theme matrix.');return;
     }
     if(process.env.MILO_TEST_COVERS_ONLY==='1'){
-      for(const width of [1280,801,800,480,390,360,320])for(const mode of ['light','dark']){
+      for(const width of [1280,1024,1023,801,800,600,599,480,390,360,320])for(const mode of ['light','dark']){
         await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<801});
         await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:mode}]});
         await checkCoverSizing(width,mode);
         await checkTitleWrapping(width);
       }
+      // A shorter header must still expose all first-row controls to touch.
+      await send('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:3,mobile:true});
+      await navigate('');
+      const mainTop=await evaluate('document.querySelector("main").getBoundingClientRect().top');
+      await evaluate('scrollTo({top:500,behavior:"instant"})');
+      await until(async()=>await evaluate('Math.abs(document.querySelector(".topbar").getBoundingClientRect().bottom-59)<1'),'collapsed navigation');
+      const controls=await evaluate(`[...document.querySelectorAll('.brand,.tools button.icon-button')].map(control=>{
+        const r=control.getBoundingClientRect();
+        return r.top>=0 && r.bottom<=60 && control.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      })`);
+      assert.deepEqual(controls,[true,true,true]);
+      assert.ok(await evaluate('Math.abs(document.querySelector("main").getBoundingClientRect().top+scrollY-'+mainTop+')<1'));
+      await evaluate('scrollTo({top:460,behavior:"instant"})');
+      await until(async()=>await evaluate('document.querySelector(".topbar").getBoundingClientRect().bottom>100'),'restored navigation');
       assert.deepEqual(errors,[]);console.log('Passed cover sizing matrix.');return;
     }
     let combinations=0;
-    for(const width of [1280,1023,900,801,800,480,390,360,320]){
+    for(const width of [1280,1023,900,801,800,600,599,480,390,360,320]){
       await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
       await navigate('');
       const home=await evaluate(`(()=>{const nav=document.querySelector('.topbar').getBoundingClientRect(),heading=document.querySelector('.entry').getBoundingClientRect(),entries=[...document.querySelectorAll('.entry')];return {y:scrollY,width:innerWidth,clientWidth:document.documentElement.clientWidth,headingTop:heading.top,navBottom:nav.bottom,count:entries.length,rows:entries.map(e=>{const r=e.getBoundingClientRect(),copy=e.querySelector('.entry-copy');return {top:r.top,bottom:r.bottom,width:copy.clientWidth,scroll:copy.scrollWidth}})}})()`);

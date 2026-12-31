@@ -53,6 +53,7 @@ Edit `_config.milo.yml` in your site root. npm, Git, and source archive installs
 | `uiux.link_color` | string / null | `null` | Link and accent color in light mode. |
 | `uiux.bg_color` | string / null | `null` | Background color in light mode. |
 | `img.avatar` | string | `""` | Site path or HTTP(S) avatar URL. Empty hides the avatar. |
+| `img.avatar_shape` | string | `circle` | Use `original` to preserve the image shape and remove the ring on the About page. |
 | `img.responsive` | mapping | `{}` | Maps original image references to pre-generated local WebP lists. Supply the originals and variants. |
 | `head.favicon.ico` | string | `""` | Favicon address, such as /images/favicon.png. |
 | `footer.custom_text` | string / list / null | `null` | Custom footer lines. A list produces separate lines. Supports trusted HTML. |
@@ -62,6 +63,9 @@ Edit `_config.milo.yml` in your site root. npm, Git, and source archive installs
 | `reading.progress` | boolean | `false` | Reading progress below the navigation bar. |
 | `reading.lightbox` | boolean | `false` | Article image preview. Disable on a post with lightbox: false. |
 | `sidebar.sticky` | boolean | `true` | Pins recent posts and categories in a two-column layout. |
+| `sidebar.show_social` | boolean | `false` | Shows the links from `social` in the sidebar profile. |
+| `about.show_social` | boolean | `true` | Shows the same links below the bio on the about page. |
+| `about.show_heading` | boolean | `true` | Set to `false` to hide the About label and author name while keeping the page title for screen readers. |
 | `comment.disqus.shortname` | string | `""` | Registered Disqus shortname with letters, digits, and hyphens. Empty disables comments. Requires Disqus. |
 | `feed.enable` | boolean | `true` | Enables built-in Atom and RSS 2.0 and feed discovery. A site feed generator takes precedence. |
 | `feed.limit` | positive integer | `20` | Latest entries in the built-in Atom and RSS 2.0 feed. Other generators have their own limit. |
@@ -73,6 +77,8 @@ Edit `_config.milo.yml` in your site root. npm, Git, and source archive installs
 | `social.rss` | string / boolean | — | Feed URL or true to link the first available feed. false or empty hides it. |
 
 Other recognized keys are `mastodon`, `bluesky`, `linkedin`, `x`, `youtube`, `instagram`, `bilibili`, and `weibo`. They use preset accessible names and a shared link icon. You can also use any custom platform name as a key.
+
+The [Demo example](../../examples/_config.milo.yml) uses the default colors and navigation. The custom palette below is optional.
 
 This example enables the lightbox, author links, and custom colors. Comments remain disabled. Put your assets in `source/images/` and generate WebP variants in advance. Replace the example values with your own. Quote colors starting with `#` and check contrast after changing the palette.
 
@@ -101,6 +107,9 @@ reading:
   lightbox: true
 sidebar:
   sticky: true
+  show_social: false
+about:
+  show_social: true
 comment:
   disqus:
     shortname: ''

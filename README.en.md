@@ -1,75 +1,105 @@
-# Milo
+<p align="center"><img src="https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/milo.svg" width="80" height="80" alt="Milo"></p>
 
-[简体中文](README.md) · English
+<p align="center"><strong>Beautiful by default. Designed for reading.</strong></p>
 
-Milo is a lightweight Hexo theme for personal blogs. It puts writing and the author's profile first, using EJS, CSS, and plain JavaScript with a responsive layout.
+<p align="center"><a href="README.md">简体中文</a> · English</p>
 
-[Live demo](https://demo.tanwenhao.com) · [User guide](docs/en/README.md) · [Configuration reference](docs/en/configuration.md)
+Milo is a lightweight, minimalist Hexo theme for personal blogs.
 
-![Milo v0.6.0 English desktop homepage](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-en.jpg)
+From typography to page layout, the details are already taken care of. Add your personal information and start writing.
 
-The screenshot shows the v0.6.0 desktop homepage. See the [user guide](docs/en/README.md) for more screenshots.
+[Live demo](https://demo.tanwenhao.com) · [User guide](docs/en/README.md) · [Configuration reference](docs/en/configuration.md) · [Changelog](CHANGELOG.md)
+
+![Milo homepage with the English interface on desktop and mobile](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/home-en.webp)
+
+The screenshots show the default colors and layout of v0.8.0.
+
+## Design philosophy
+
+Good defaults should work for most people without adjustment.
+
+Milo brings typography, line spacing, reading width, whitespace, and interactions together in a cohesive design, with fewer settings for you to manage.
+
+Choose your avatar, add a short bio, and pick an accent color. Leave the typography and layout to Milo.
 
 ## Features
 
-- Simplified Chinese and English interfaces, with light, dark, and system appearance modes.
-- Post covers and excerpts, pre-generated WebP variants, a table of contents, optional reading progress, code copying, and an optional lightbox.
-- Author profile, custom navigation, social links, static full-text search, archives, categories, and tags.
-- Built-in Atom and RSS 2.0 feeds, social sharing metadata, and optional Disqus comments.
+### Reading experience
+
+- Typography and line lengths that adapt to the screen.
+- A nested table of contents that highlights the current section.
+- Syntax highlighting, one-click code copying, and styles for tables and blockquotes.
+- An optional reading progress bar and image lightbox.
+- Print and PDF layouts.
+
+### Appearance and layout
+
+- Light and dark modes, with an option to follow the system setting.
+- Responsive layouts for desktops, tablets, and phones.
+- Custom excerpts and post layouts with or without cover images.
+- Simplified Chinese and English interfaces.
+
+### Blog features
+
+- An author card and a short bio. Social links appear on the About page by default. You can also show them in the desktop author card.
+- Custom navigation and accent color.
+- Archives, categories, tags, and static full-text search.
+- Atom and RSS 2.0 feeds.
+- Optional Disqus comments.
+
+### Technical details
+
+Built with EJS, CSS, and vanilla JavaScript, with no additional frontend framework required. Supports lazy-loaded images and pre-generated responsive WebP variants.
 
 ## Quick start
 
-You need Node.js, npm, and a working Hexo site. Git installation also requires Git. Milo declares Node.js 18+, and Hexo 8.1.2 requires Node.js 20.19+. Use a supported Node.js LTS release. Node.js 22, 24, and 26 have been tested with Hexo 8.1.2. If you are new to Hexo, start by [creating a site](docs/en/README.md#installation).
+**New to Hexo?** Follow the [site setup guide](docs/en/README.md#installation) to create a site and install its dependencies. **Already have a site?** Go straight to its root directory.
 
-### Install with npm
-
-Run this command in your Hexo site root:
+Install Milo from the site root.
 
 ```sh
 npm install hexo-theme-milo
 ```
 
-To pin this version, run `npm install hexo-theme-milo@0.7.0`. [npm package](https://www.npmjs.com/package/hexo-theme-milo)
-
-### Install with Git
-
-Run these commands from your site root:
+The site needs EJS and Markdown renderers and the index, archive, category, and tag generators. Local previews also require `hexo-server`. Check your `package.json` and install only the missing packages from this list.
 
 ```sh
-git clone https://github.com/twhao/hexo-theme-milo.git themes/milo
-npm install --prefix themes/milo --omit=dev
+npm install hexo-renderer-ejs hexo-renderer-marked@7 hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag hexo-server
 ```
 
-The clone uses the current default branch. To select a fixed version, follow the [installation guide](docs/en/README.md#installation) for tags and source archives.
-
-### Enable and preview
-
-In your site root, edit `_config.yml`:
+Set the theme and language in your site’s `_config.yml`.
 
 ```yaml
 theme: milo
 language: en
 ```
 
-Install the renderers, generators, and development server required by the site, then start the preview:
+**Create the four pages manually.** Copy the templates from `node_modules/hexo-theme-milo/examples/pages/` to the paths in [Pages and navigation](docs/en/README.md#pages-and-navigation). This sets up the category and tag indexes, About page, and search page.
+
+Start the preview server and open the address shown in your terminal.
 
 ```sh
-npm install hexo-renderer-ejs hexo-renderer-marked hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag hexo-server
 npx hexo clean
 npx hexo server --ip 127.0.0.1
 ```
 
-Open the local address printed in the terminal. Copy either the [English-commented template](_config.en.yml.example) or the [Chinese-commented template](_config.yml.example) to your site root as `_config.milo.yml`. Both have the same settings. The [user guide](docs/en/README.md#pages-and-navigation) shows how to create search, category, tag, and about pages.
+## Personalization
 
-To try custom colors, an author profile, navigation, and the lightbox together, start with the [Demo configuration example](examples/_config.milo.yml) instead. Its opening comments list where to copy the companion pages. The theme includes the sample image.
+Milo’s default design is ready to use. You can add an avatar, name, bio, and social links, or choose an accent color. Set your name with `author` in the site’s `_config.yml`.
 
-### Optional short links and excerpts
+For optional settings, copy the [English template](_config.en.yml.example) or [Chinese template](_config.yml.example) to the site root as `_config.milo.yml`. See the [configuration reference](docs/en/configuration.md) and the [demo example](examples/_config.milo.yml). With npm, use the templates bundled with your installed version.
 
-For URLs like `/post/markdown/`, set `permalink: post/:post_key/` in the **Hexo site** configuration and assign a stable, unique `post_key` to each post. Upgrading Milo preserves existing URLs. Set up redirects before migrating.
+## Requirements
 
-Use `excerpt` or place `<!-- more -->` after an introduction. Otherwise Milo extracts body text. See [Writing posts](docs/en/README.md#writing-posts).
+Milo requires Node.js 18 or later. Hexo 8.1.2 requires Node.js 20.19 or later. We recommend a supported Node.js LTS release. Milo has been tested with Hexo 8.1.2 on Node.js 22, 24, and 26.
 
 ## Resources
 
-- [Changelog](CHANGELOG.md) · [Upgrade and uninstall](docs/en/README.md#upgrade-and-uninstall) · [Troubleshooting](docs/en/README.md#troubleshooting)
-- [Report an issue](https://github.com/twhao/hexo-theme-milo/issues) · [Releases](https://github.com/twhao/hexo-theme-milo/releases) · [MIT license](LICENSE)
+- [Git installation and version pinning](docs/en/README.md#installation) · [Upgrade and uninstall](docs/en/README.md#upgrade-and-uninstall)
+- [Writing posts and excerpts](docs/en/README.md#writing-posts) · [Permalinks and short URL migration](docs/en/README.md#optional-short-urls)
+- [Troubleshooting](docs/en/README.md#troubleshooting) · [Report an issue](https://github.com/twhao/hexo-theme-milo/issues)
+- [npm package](https://www.npmjs.com/package/hexo-theme-milo) · [Releases](https://github.com/twhao/hexo-theme-milo/releases)
+
+## License
+
+[MIT License](LICENSE) · Copyright (c) 2026 Milo contributors

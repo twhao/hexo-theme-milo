@@ -4,6 +4,8 @@
 
 ## Installation
 
+This guide covers v0.8.0. If you use an older version, refer to the templates bundled with that version.
+
 1. Install a supported Node.js LTS release. Run `node -v` and `npm -v` to check it. Git installation also requires `git --version` to work. Milo has been tested with Hexo 8.1.2 and Node.js 22, 24, and 26. Milo requires Node.js 18+, and Hexo 8.1.2 requires Node.js 20.19+.
 2. For an existing site, enter its root directory. For a new site, run these commands from a directory outside any existing npm project. They use the template bundled with Hexo CLI.
 
@@ -13,11 +15,11 @@
    npm install hexo@8.1.2 hexo-renderer-ejs hexo-renderer-marked@7 hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag hexo-server
    ```
 
-3. Choose one way to install the theme. For an existing site missing the renderer, generators, or preview server, use the package list above and keep your current Hexo version if compatible.
+3. Choose one installation method below. For existing sites, keep your compatible Hexo version and install only the missing packages from step 2. The EJS and Markdown renderers and four generators are needed for the full site. Only local previews require `hexo-server`.
 
    | Method | Steps |
    | --- | --- |
-   | npm (recommended) | Run `npm install hexo-theme-milo` from the site root. npm installs Milo and its build dependencies. To pin this release, use `npm install hexo-theme-milo@0.7.0`. |
+   | npm (recommended) | Run `npm install hexo-theme-milo` from the site root. npm installs Milo and its build dependencies. To pin this release, use `npm install hexo-theme-milo@0.8.0`. |
    | Git | From the site root run `git clone https://github.com/twhao/hexo-theme-milo.git themes/milo`, then `npm install --prefix themes/milo --omit=dev`. To pin a version, list tags with `git -C themes/milo tag --list`, switch with `git -C themes/milo switch --detach <published-tag>`, and install that version's dependencies. |
    | Source archive | Choose a published version from the release page. Place the extracted directory containing `layout/`, `scripts/`, and `package.json` at `themes/milo/`, then run `npm install --prefix themes/milo --omit=dev`. Check that the archive has no extra enclosing folder inside `themes/milo/`. |
 
@@ -35,7 +37,9 @@
    root: /
    ```
 
-5. Choose the [English-commented template](../../_config.en.yml.example) or the [Chinese-commented template](../../_config.yml.example) from the theme directory, and copy it to your site root as `_config.milo.yml`. The theme directory is `themes/milo/` for Git or source archive installs and `node_modules/hexo-theme-milo/` for npm installs. Keep any existing `_config.milo.yml` and add only the settings you need. The site's `theme_config` takes precedence over the separate theme config. See the [reference](configuration.md) for settings and paths.
+5. Choose the [English-commented template](../../_config.en.yml.example) or the [Chinese-commented template](../../_config.yml.example) from the theme directory, and copy it to your site root as `_config.milo.yml`. The theme directory is `themes/milo/` for Git or source archive installs and `node_modules/hexo-theme-milo/` for npm installs. Keep any existing `_config.milo.yml` and add only the settings you need. The site's `theme_config` takes precedence over the separate theme config. See the [reference](configuration.md) for settings and paths. These settings are optional. For the default layout, see the [demo example](../../examples/_config.milo.yml).
+
+   Before previewing, [create the category and tag indexes, About page, and search page](#pages-and-navigation) for the full navigation.
 
 6. From the site root, run these commands and open the local address shown in the terminal, typically `http://localhost:4000/`. Press Ctrl+C to stop the server.
 
@@ -46,7 +50,7 @@
 
 ### Install from a local npm tarball
 
-For local development or offline installation, download `hexo-theme-milo-0.7.0.tgz` from the [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.7.0), or run `npm pack` in the theme source directory. Put the tarball in the Hexo site root and run `npm install ./hexo-theme-milo-0.7.0.tgz`. Offline installation requires the theme dependencies to be available in npm's cache.
+For local development or offline installation, download `hexo-theme-milo-0.8.0.tgz` from the [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.8.0), or run `npm pack` in the theme source directory. Put the tarball in the Hexo site root and run `npm install ./hexo-theme-milo-0.8.0.tgz`. If you packed the source yourself, use the actual filename printed by npm, including any prerelease suffix. Offline installation requires the theme dependencies to be available in npm's cache.
 
 ### Optional short URLs
 
@@ -69,16 +73,16 @@ Check `public/` locally and upload its contents to the corresponding directory o
 
 - **Site identity.** Set `title` and `author` in the site config. Use `img.avatar`, `uiux.slogan`, and `head.favicon.ico` in the theme config. Put local images under `source/images/` and reference them as `/images/avatar.png`, for example.
 - **Appearance.** Use the button in the upper right to follow the system or select light or dark. The browser remembers the visitor's choice. The color settings apply to the light background, link accent, and button color. Dark mode uses Milo's dark palette. Quote CSS color values such as `'#315c46'`.
-- **Author links.** `social` supports GitHub, email, feeds, personal websites, and custom platforms. Links appear in the desktop author card and on the about page. Mobile readers can reach the about page from the homepage author link.
+- **Author links.** `social` supports GitHub, email, feeds, personal websites, and custom platforms. Links appear on the about page by default. Set `sidebar.show_social` to `true` to show them in the desktop author card, or `about.show_social` to `false` to hide them on the about page. Mobile readers can reach the about page from the homepage author link.
 - **Footer.** Set the starting year with `footer.copyright_since`. Use `footer.custom_text` for your own text or trusted HTML. The technical credit always uses English and shows the installed versions.
 - **Language.** Set site `language: zh-CN` or `language: en`. With no language setting, Milo uses Simplified Chinese. If none of the selected languages is supported, it uses English. Posts, categories, tags, bios, and custom menu labels keep their original text.
 - **Copyable examples.** Find the complete theme configuration and an author links example in the [configuration reference](configuration.md#theme-configuration).
 
-![The author card shows four links alongside a green background and accent](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/branding.jpg)
+The screenshots below show the Chinese v0.8.0 demo. For an English homepage preview, see the [project README](../../README.en.md).
 
-![Milo homepage at a narrow viewport](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-mobile.jpg)
-![Milo single-column tablet navigation](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-tablet.jpg)
-![Milo homepage in dark mode](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-dark.jpg)
+![Milo homepage at a narrow viewport](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-home-mobile.webp)
+![Milo single-column tablet navigation](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-home-tablet.webp)
+![Milo homepage in dark mode](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-home-dark.webp)
 
 ## Pages and navigation
 
@@ -116,12 +120,13 @@ Milo generates `404.html`. To customize it, put a complete HTML document at `sou
 - **Search** is on by default. In `/search/` or the navigation bar, enter a phrase from a title, post body, or tag. The build creates a public `search.json`. Search matches a contiguous phrase within one field, including single characters and code, and shows newest matches first. Code line numbers are excluded. Set `search.enable: false` to turn off the index and navigation search. To remove the search page as well, move or delete its source file and rebuild.
 - **Table of contents** is on by default and follows post heading levels. It sits beside the article on desktop and can be expanded above the body at narrower widths. To hide it on a post, set `toc: false`.
 - **Reading progress** is off by default. Set `reading.progress: true` to show the bar below the navigation.
-- **Code copying** adds a copy button automatically to code blocks. If clipboard permissions block it, select and copy text manually. Use Markdown fenced code blocks with a language identifier when appropriate.
+- **Code copying** adds a copy button automatically to code blocks. If clipboard permissions block it, select and copy text manually. Use Markdown fenced code blocks with a language identifier when appropriate. When syntax highlighting is enabled in Hexo, Milo provides code colors for light and dark modes.
+- **Print and PDF**: Use your browser’s print option on an article to print it or save it as a PDF, with no extra configuration.
 - **Lightbox** is off by default. Set `reading.lightbox: true` to open supported article images by pointer or keyboard. Press Esc to close. Linked images keep their original destination. Set `lightbox: false` on a post, or add `data-no-lightbox` to an HTML image to exclude that image.
 - **Sticky sidebar** is on by default. Set `sidebar.sticky: false` to unpin recent posts and categories. The sidebar is hidden in single-column layouts.
 
-![Desktop article with a nested table of contents](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/article.jpg)
-![Search results with highlighted keywords](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/search.jpg)
+![Desktop article with a nested table of contents](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-article.webp)
+![Search results with highlighted keywords](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-search.webp)
 
 ### Disqus comments
 
@@ -202,7 +207,7 @@ With subdirectory hosting, the Markdown renderer may change the body image's `sr
 When upgrading from v0.6.x, set `progress: true` under `reading` in the site’s `_config.milo.yml` to keep reading progress visible. Existing permalinks need no changes. Check that `feed.path` matches any external feed generator’s output.
 
 1. Back up the site's `_config.yml`, `_config.milo.yml`, `source/`, `package.json`, and lockfile. Move any settings you previously put in the theme directory to the site's `_config.milo.yml`.
-2. Update using your installation method. For npm, run `npm install hexo-theme-milo@latest` in the site root, or specify the published version you want, for example `npm install hexo-theme-milo@0.7.0`. For Git on the default branch, run `git -C themes/milo pull --ff-only`. To update a pinned version, run `git -C themes/milo fetch --tags` and switch to the chosen tag. Reinstall theme dependencies for either Git workflow. For a source archive, back up the old theme directory and replace it with the new one before installing dependencies.
+2. Update using your installation method. For npm, run `npm install hexo-theme-milo@latest` in the site root, or specify the published version you want, for example `npm install hexo-theme-milo@0.8.0`. For Git on the default branch, run `git -C themes/milo pull --ff-only`. To update a pinned version, run `git -C themes/milo fetch --tags` and switch to the chosen tag. Reinstall theme dependencies for either Git workflow. For a source archive, back up the old theme directory and replace it with the new one before installing dependencies.
 3. Run `npx hexo clean` and `npx hexo generate`. Check the homepage, a post, and your settings before deployment.
 4. To uninstall, first point the site's `theme` at a different installed theme. Run `npm uninstall hexo-theme-milo` for an npm install. For Git or an archive, move `themes/milo/` outside the site as a backup. You can keep the site configuration and source content.
 

@@ -4,6 +4,8 @@
 
 ## 安装与入门
 
+本指南对应 v0.8.0。使用旧版本时请参照已安装版本附带的模板。
+
 1. 安装受支持的 Node.js LTS，再用 `node -v` 和 `npm -v` 确认环境。Git 安装需要 `git --version` 能正常运行。已验证 Hexo 8.1.2 和 Node.js 22、24、26。主题要求 Node.js 18+，Hexo 8.1.2 要求 Node.js 20.19+。
 2. 已有站点可直接进入其根目录。首次建站时，进入现有 npm 项目之外的目录，初始化站点并安装依赖。以下命令使用 Hexo CLI 自带的模板。
 
@@ -13,11 +15,11 @@
    npm install hexo@8.1.2 hexo-renderer-ejs hexo-renderer-marked@7 hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag hexo-server
    ```
 
-3. 从以下三种方式中选一种安装主题。已有站点缺少渲染器、生成器或预览服务时，也可执行上面的安装命令，已有站点可保留自身兼容的 Hexo 版本。
+3. 选择以下一种方式安装主题。已有站点可保留兼容的 Hexo 版本，只补装第 2 步中缺少的依赖。完整站点需要 EJS 和 Markdown 渲染器及四个生成器，本地预览另需 `hexo-server`。
 
    | 方式 | 操作 |
    | --- | --- |
-   | npm（推荐） | 在站点根目录运行 `npm install hexo-theme-milo`，npm 会安装主题及其构建依赖。需要固定此版本时，运行 `npm install hexo-theme-milo@0.7.0`。 |
+   | npm（推荐） | 在站点根目录运行 `npm install hexo-theme-milo`，npm 会安装主题及其构建依赖。需要固定此版本时，运行 `npm install hexo-theme-milo@0.8.0`。 |
    | Git | 在站点根目录运行 `git clone https://github.com/twhao/hexo-theme-milo.git themes/milo`，再运行 `npm install --prefix themes/milo --omit=dev`。克隆后可用 `git -C themes/milo tag --list` 查看可用标签，并用 `git -C themes/milo switch --detach <已发布的标签>` 固定版本，再安装该版本依赖。 |
    | 源码压缩包 | 从版本下载页选择已发布版本。将包含 `layout/`、`scripts/`、`package.json` 的解压目录放在 `themes/milo/`，再执行 `npm install --prefix themes/milo --omit=dev`。展开后避免多套一层同名目录。 |
 
@@ -35,7 +37,9 @@
    root: /
    ```
 
-5. 从主题目录选择[中文注释模板](../../_config.yml.example)或[英文注释模板](../../_config.en.yml.example)，复制到站点根目录并命名为 `_config.milo.yml`。Git 和压缩包的主题目录是 `themes/milo/`，npm 安装的主题目录是 `node_modules/hexo-theme-milo/`。已有 `_config.milo.yml` 时保留并补充所需字段。站点根目录 `_config.yml` 内的 `theme_config` 优先于独立主题配置，排查配置时也要检查那里。主题默认相对路径和站点字段详见[配置参考](configuration.md)。
+5. 从主题目录选择[中文注释模板](../../_config.yml.example)或[英文注释模板](../../_config.en.yml.example)，复制到站点根目录并命名为 `_config.milo.yml`。Git 和压缩包的主题目录是 `themes/milo/`，npm 安装的主题目录是 `node_modules/hexo-theme-milo/`。已有 `_config.milo.yml` 时保留并补充所需字段。站点根目录 `_config.yml` 内的 `theme_config` 优先于独立主题配置，排查配置时也要检查那里。主题默认相对路径和站点字段详见[配置参考](configuration.md)。 这些设置均可选。体验默认布局可参考 [Demo 范例](../../examples/_config.milo.yml)。
+
+   预览前，按[页面与导航](#页面与导航)手动创建分类总览、标签总览、关于页和搜索页，确保导航入口可用。
 
 6. 从站点根目录执行以下命令。打开终端地址，通常是 `http://localhost:4000/`。按 Ctrl+C 停止预览。
 
@@ -46,7 +50,7 @@
 
 ### 从本地 npm 包安装
 
-本地开发或离线安装时，可从 [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.7.0) 下载 `hexo-theme-milo-0.7.0.tgz`，也可在主题源码目录运行 `npm pack` 生成包。将包放到 Hexo 站点根目录，再运行 `npm install ./hexo-theme-milo-0.7.0.tgz`。离线安装要求主题依赖已在 npm 缓存中。
+本地开发或离线安装时，可从 [GitHub Release](https://github.com/twhao/hexo-theme-milo/releases/tag/v0.8.0) 下载 `hexo-theme-milo-0.8.0.tgz`，也可在主题源码目录运行 `npm pack` 生成包。将包放到 Hexo 站点根目录，再运行 `npm install ./hexo-theme-milo-0.8.0.tgz`（若自行打包，请使用 npm 输出的实际文件名，包括预发布版本后缀）。离线安装要求主题依赖已在 npm 缓存中。
 
 ### 可选的短链接
 
@@ -69,16 +73,16 @@ npx hexo generate
 
 - **站点身份**。在站点配置修改 `title` 和 `author`。在主题配置使用 `img.avatar`、`uiux.slogan` 和 `head.favicon.ico`。将本地图像放在 `source/images/`，以 `/images/avatar.png` 形式引用。
 - **外观模式**。右上角外观按钮可选择跟随系统、深色或浅色。浏览器保存访客的选择。颜色字段设置浅色背景、强调链接色和按钮色，深色模式仍使用 Milo 的深色配色。颜色使用带引号的 CSS 颜色值，如 `'#315c46'`。
-- **作者链接**。主题配置的 `social` 支持 GitHub、邮箱、订阅、个人网站及自定义平台。配置后出现在桌面作者卡片和关于页。手机可从首页作者入口进入关于页。
+- **作者链接**。主题配置的 `social` 支持 GitHub、邮箱、订阅、个人网站及自定义平台。默认在关于页显示。将 `sidebar.show_social` 设为 `true` 可在桌面作者卡片显示，或将 `about.show_social` 设为 `false` 隐藏关于页链接。手机可从首页作者入口进入关于页。
 - **页脚**。`footer.copyright_since` 填起始年份，`footer.custom_text` 填站点自己的文字或可信的 HTML。技术署名始终使用英文，并显示实际版本号。
 - **语言**。站点 `language: zh-CN` 或 `language: en` 控制界面，省略时使用简体中文。所有指定语言均不受支持时使用英文。文章、分类、标签、作者简介及自定义菜单文字照常显示原文。
 - **可复制示例**。主题配置和社交链接的完整 YAML 见[配置参考](configuration.md#主题配置)。
 
-![作者卡片显示四种链接，页面使用绿色背景与强调色](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/branding.jpg)
+以下截图来自 v0.8.0 的中文 Demo，使用默认配色。
 
-![Milo 的窄屏首页](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-mobile.jpg)
-![Milo 的单列平板导航](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-tablet.jpg)
-![Milo 的深色首页](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/home-dark.jpg)
+![Milo 的窄屏首页](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-home-mobile.webp)
+![Milo 的单列平板导航](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-home-tablet.webp)
+![Milo 的深色首页](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-home-dark.webp)
 
 ## 页面与导航
 
@@ -116,12 +120,13 @@ Milo 自动生成 `404.html`。如需自定义，创建 `source/404.html` 放完
 - **搜索**默认开启。在 `/search/` 或导航栏搜索中输入标题、正文或标签里的文字。构建生成公开的 `search.json`，浏览器按连续查询词匹配并高亮结果。支持单字符和代码搜索，按发布日期从新到旧显示。代码行号不会进入索引。无需远程服务。设 `search.enable: false` 可关闭索引和导航搜索；如果也想移除搜索页面，删除或移走站点的搜索页源文件后重新构建。
 - **目录**默认开启，使用文章标题层级生成。桌面显示在正文旁，较窄视口可展开正文顶部目录。单篇文章设置 `toc: false` 可隐藏。
 - **阅读进度**默认关闭。设置 `reading.progress: true` 后，导航下方会显示阅读进度条。
-- **代码复制**自动为代码块添加按钮。点击即可复制代码，剪贴板权限受限时可手动选择文本。正文可使用带语言标记的 Markdown 围栏代码。
+- **代码复制**自动为代码块添加按钮。点击即可复制代码，剪贴板权限受限时可手动选择文本。正文可使用带语言标记的 Markdown 围栏代码。Hexo 启用语法高亮后，Milo 提供浅色和深色代码配色。
+- **打印与 PDF**：在文章页使用浏览器的打印功能，可打印正文或保存为 PDF，无需额外配置。
 - **灯箱**默认关闭，设置 `reading.lightbox: true` 后可点击或用键盘打开支持的正文图片，按 Esc 关闭。已有链接的图片保留原目标。用 `lightbox: false` 关闭单篇文章的灯箱，或在 HTML 图片上加 `data-no-lightbox` 排除单张图。
 - **侧栏吸附**默认开启，用 `sidebar.sticky: false` 关闭最近文章和分类区域的吸附。单栏布局不显示侧栏。
 
-![桌面文章正文和多级目录](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/article.jpg)
-![搜索结果和关键词高亮](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.6.0/docs/images/guide/search.jpg)
+![桌面文章正文和多级目录](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-article.webp)
+![搜索结果和关键词高亮](https://raw.githubusercontent.com/twhao/hexo-theme-milo/v0.8.0/docs/images/guide/beta-search.webp)
 
 ### Disqus 评论
 
@@ -202,7 +207,7 @@ img:
 从 v0.6.x 升级时，如需保留阅读进度，请在站点 `_config.milo.yml` 的 `reading` 下设置 `progress: true`。无需改动现有文章地址。使用自定义订阅生成器时，检查站点 `feed.path` 与输出路径一致。
 
 1. 备份站点 `_config.yml`、`_config.milo.yml`、`source/`、`package.json` 和锁文件。把以前直接写在主题目录中的设置迁到站点的 `_config.milo.yml`。
-2. 按安装方式更新。npm 用户在站点根目录运行 `npm install hexo-theme-milo@latest`，或指定已发布的版本，例如 `npm install hexo-theme-milo@0.7.0`。Git 默认分支可运行 `git -C themes/milo pull --ff-only`，固定版本先 `git -C themes/milo fetch --tags` 再切到选定标签。两种 Git 更新都需重新安装主题依赖。压缩包方式先备份旧目录，再换成新目录并安装依赖。
+2. 按安装方式更新。npm 用户在站点根目录运行 `npm install hexo-theme-milo@latest`，或指定已发布的版本，例如 `npm install hexo-theme-milo@0.8.0`。Git 默认分支可运行 `git -C themes/milo pull --ff-only`，固定版本先 `git -C themes/milo fetch --tags` 再切到选定标签。两种 Git 更新都需重新安装主题依赖。压缩包方式先备份旧目录，再换成新目录并安装依赖。
 3. 运行 `npx hexo clean` 和 `npx hexo generate`，检查首页、文章和配置后再部署。
 4. 卸载前先将站点 `theme` 改为另一个已安装的主题。npm 安装可运行 `npm uninstall hexo-theme-milo`。Git 或压缩包安装可将 `themes/milo/` 移到站点外保留备份。站点的 `_config.milo.yml` 和源内容可保留。
 

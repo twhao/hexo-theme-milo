@@ -1,12 +1,19 @@
 {
   "name": "hexo-theme-milo",
-  "version": "0.7.0",
-  "description": "基于 Hexo 的轻量级响应式博客主题，支持深浅色模式、文章搜索与阅读导航",
+  "version": "0.8.0",
+  "description": "A lightweight Hexo theme for personal blogs, designed for comfortable reading with minimal configuration.",
   "license": "MIT",
   "keywords": [
     "hexo",
-    "theme",
-    "milo"
+    "hexo-theme",
+    "milo",
+    "blog",
+    "personal-blog",
+    "minimal",
+    "lightweight",
+    "responsive",
+    "typography",
+    "dark-mode"
   ],
   "engines": {
     "node": ">=18"

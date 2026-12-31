@@ -53,6 +53,7 @@ archive_generator:
 | `uiux.link_color` | 字符串 / 空值 | `null` | 浅色链接与强调色。 |
 | `uiux.bg_color` | 字符串 / 空值 | `null` | 浅色背景色。 |
 | `img.avatar` | 字符串 | `""` | 作者头像的站内路径或 HTTP(S) 地址，留空隐藏。 |
+| `img.avatar_shape` | 字符串 | `circle` | 默认圆形。设为 `original` 可保留图片轮廓，去掉关于页头像外圈。 |
 | `img.responsive` | 映射 | `{}` | 原图引用与预生成本地 WebP 候选路径列表的映射。原图和候选由作者提供。 |
 | `head.favicon.ico` | 字符串 | `""` | Favicon 地址，例如 /images/favicon.png。 |
 | `footer.custom_text` | 字符串 / 列表 / 空值 | `null` | 自定义页脚行，列表逐行显示，可用可信 HTML。 |
@@ -62,6 +63,9 @@ archive_generator:
 | `reading.progress` | 布尔值 | `false` | 导航下沿的正文阅读进度。 |
 | `reading.lightbox` | 布尔值 | `false` | 启用正文图片预览，单篇 lightbox: false 可关闭。 |
 | `sidebar.sticky` | 布尔值 | `true` | 双栏时吸附最近文章和分类。 |
+| `sidebar.show_social` | 布尔值 | `false` | 在侧栏资料卡片显示 `social` 中的链接。 |
+| `about.show_social` | 布尔值 | `true` | 在关于页签名下方显示同一组链接。 |
+| `about.show_heading` | 布尔值 | `true` | 设为 `false` 时隐藏「关于我」和作者名，保留供读屏软件使用的页面标题。 |
 | `comment.disqus.shortname` | 字符串 | `""` | 填写已注册的 Disqus 标识，由字母、数字和连字符组成。留空停用，需要 Disqus。 |
 | `feed.enable` | 布尔值 | `true` | 启用内置 Atom 和 RSS 2.0 及订阅发现；站点订阅生成器优先。 |
 | `feed.limit` | 正整数 | `20` | 内置 Atom 和 RSS 2.0 包含的最新文章数。其他生成器有自己的数量设置。 |
@@ -73,6 +77,8 @@ archive_generator:
 | `social.rss` | 字符串 / 布尔值 | — | 订阅 URL 或 true，后者链接首个已有订阅地址。false 或空值隐藏。 |
 
 社交平台的内置键还包括 `mastodon`、`bluesky`、`linkedin`、`x`、`youtube`、`instagram`、`bilibili` 和 `weibo`。这些平台有预设无障碍名称，使用通用链接图标。任意自定义平台名也可作为键。
+
+[Demo 范例](../../examples/_config.milo.yml)沿用默认配色和导航。下面的自定义配色仅供参考。
 
 下面的示例开启灯箱、作者链接与自定义配色，评论保持关闭。将自己的素材放在站点 `source/images/`，并提前生成 WebP 候选。用自己的值替换示例内容。给 `#` 开头的颜色加引号，改色后检查对比度。
 
@@ -101,6 +107,9 @@ reading:
   lightbox: true
 sidebar:
   sticky: true
+  show_social: false
+about:
+  show_social: true
 comment:
   disqus:
     shortname: ''

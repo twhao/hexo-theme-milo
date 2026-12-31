@@ -10,7 +10,8 @@
   };
 %><nav class="profile-social" aria-label="<%= milo_t('social') %>">
   <% for(const {key,href,label} of links){ %>
-    <a href="<%= href %>" aria-label="<%= label %>" rel="me">
+    <% const tooltip=key==='email'?milo_t('sendEmail'):key==='rss'?milo_t('subscribeBlog'):label; %>
+    <a href="<%= href %>" aria-label="<%= label %>" data-tooltip="<%= tooltip %>" rel="me">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="<%= Object.hasOwn(icons,key)?icons[key]:icons.link %>"/></svg>
     </a>
   <% } %>

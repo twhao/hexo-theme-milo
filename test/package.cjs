@@ -110,20 +110,24 @@ async function verifyConfigurationTemplate(site,scratch,archive){
   await fs.copyFile(path.join(theme,'examples/_config.milo.yml'),config);
   await build(site);
   await documentAt(site,'index.html',doc=>{
-    assert.equal(doc.querySelector('.slogan').textContent,'记录读书、写作和日常发现');
-    assert.match(doc.querySelector('style').textContent,/--bg:#edf3ee;--accent:#215c4a;--button:#315c46;/);
-    assert.equal(doc.querySelector('.profile-heading img').getAttribute('src'),'/journal/images/milo-social.png');
-    assert.equal(doc.querySelector('link[rel=icon]').getAttribute('href'),'/journal/images/milo-social.png');
-    assert.deepEqual([...doc.querySelectorAll('.profile-social a')].map(link=>link.getAttribute('href')),[
-      'https://github.com/twhao/hexo-theme-milo','mailto:reader@example.com','/journal/atom.xml','https://example.com/'
-    ]);
+    assert.equal(doc.querySelector('.slogan').textContent,'为阅读而设计。');
+    assert.equal(doc.body.dataset.avatarShape,'original');
+    assert.equal(doc.querySelector('.profile-heading img').getAttribute('src'),'/journal/images/milo.svg');
+    assert.equal(doc.querySelector('link[rel=icon]').getAttribute('href'),'/journal/images/milo.svg');
+    assert.equal(doc.querySelector('.profile-social'),null);
     assert.deepEqual([...doc.querySelectorAll('.navlinks a')].map(link=>link.getAttribute('href')),[
       '/journal/','/journal/archives/','/journal/categories/','/journal/tags/','/journal/about/'
     ]);
     assert.equal(doc.querySelector('meta[property="og:image"]').content,'https://example.com/journal/images/milo-social.png');
-    assert.match(doc.querySelector('.footer').textContent,/阅读笔记 · 持续更新/);
+    assert.match(doc.querySelector('.footer').textContent,/Example Author/);
   });
   for(const route of ['archives','categories','tags','about','search'])await documentAt(site,route+'/index.html',doc=>assert.ok(doc.querySelector('main'),route));
+  await documentAt(site,'about/index.html',doc=>{
+    assert.ok(doc.querySelector('.about-heading h1.sr'));
+    assert.deepEqual([...doc.querySelectorAll('.profile-social a')].map(link=>link.getAttribute('href')),[
+      '/journal/rss.xml'
+    ]);
+  });
   await fs.access(output('images/milo-social.png'));
   await documentAt(site,post,doc=>{
     assert.equal(doc.querySelector('#post-content').dataset.lightbox,'true');
@@ -142,7 +146,7 @@ async function verifyConfigurationTemplate(site,scratch,archive){
     menu:{Home:'/',Projects:'https://example.org/projects/'},
     social:Object.fromEntries(['github','email','rss','website','mastodon','bluesky','linkedin','x','youtube','instagram','bilibili','weibo','Portfolio']
       .map(key=>[key,key==='rss'?true:key==='email'?'reader@example.com':'https://example.org/'+key])),
-    search:{enable:false},toc:{enable:false},reading:{progress:false,lightbox:true},sidebar:{sticky:false},
+    search:{enable:false},toc:{enable:false},reading:{progress:false,lightbox:true},sidebar:{sticky:false,show_social:true},about:{show_social:false},
     comment:{disqus:{shortname:'example-forum'}},feed:{enable:true,limit:1},seo:{image:'/images/reading.jpg'},
     footer:{custom_text:['First line','Second line'],copyright_since:2022}
   };
@@ -164,6 +168,7 @@ async function verifyConfigurationTemplate(site,scratch,archive){
     assert.equal(doc.querySelector('.footer > div:nth-child(2)').innerHTML,'First line<br>Second line');
     assert.equal(doc.querySelector('.search-toggle, .sidebar-sticky.is-sticky'),null);
   });
+  await documentAt(site,'about/index.html',doc=>assert.equal(doc.querySelector('.profile-social'),null));
   await documentAt(site,post,doc=>{
     assert.equal(doc.querySelector('.toc-sidebar, .reading-progress'),null);
     assert.equal(doc.querySelector('#post-content').dataset.lightbox,'true');
@@ -177,7 +182,7 @@ async function verifyConfigurationTemplate(site,scratch,archive){
   await build(site);
   await assert.rejects(fs.access(output('atom.xml')),{code:'ENOENT'});
   await documentAt(site,'index.html',doc=>assert.equal(doc.querySelector('.profile-social a[href$="atom.xml"], link[type="application/atom+xml"]'),null));
-  console.log('Fresh install: copied configuration matches defaults and all 20 theme settings were exercised.');
+  console.log('Fresh install: copied configuration matches defaults and all 22 theme settings were exercised.');
 }
 
 async function verifyBrowser(site){
@@ -219,7 +224,7 @@ async function verifyLocales(site,defaultConfig){
       assert.equal(doc.documentElement.lang,lang);
       assert.equal(doc.querySelector('.navlinks a').textContent,home);
       const credit=doc.querySelector('.footer > div:last-child');
-      assert.equal(credit.textContent,`Powered by Hexo ${lock['node_modules/hexo'].version} · Theme Milo ${manifest.version}`,language);
+      assert.equal(credit.textContent,`Powered by Hexo ${lock['node_modules/hexo'].version} · Theme Milo ${manifest.version.replace(/^(\d+\.\d+\.\d+)-beta(?=$|\.)/,'v$1 Beta')}`,language);
       assert.equal(credit.querySelector('a:last-of-type').href,'https://github.com/twhao/hexo-theme-milo',language);
     });
     await documentAt(site,'404.html',doc=>assert.equal(doc.querySelector('h1').textContent,heading));
@@ -231,11 +236,14 @@ async function verifyLocales(site,defaultConfig){
   await documentAt(site,'index.html',doc=>{
     assert.deepEqual([...doc.querySelectorAll('.navlinks a')].map(a=>a.textContent),['Journal','Documentation with a long label','External']);
     assert.equal(doc.querySelector('.navlinks a[aria-current]').getAttribute('href'),'/journal/');
+    assert.equal(doc.querySelector('.profile-social'),null);
+  });
+  await documentAt(site,'about/index.html',doc=>{
     assert.deepEqual([...doc.querySelectorAll('.profile-social a')].map(a=>[a.getAttribute('aria-label'),a.getAttribute('href')]),[
       ['GitHub','https://github.com/example'],['Email','mailto:author@example.com'],['Feed','/journal/atom.xml'],['Mastodon','https://example.org/@author']
     ]);
   });
-  await documentAt(site,'about/index.html',doc=>assert.equal(doc.querySelectorAll('.profile-social a').length,4));
+
   await documentAt(site,'search/index.html',async(doc,window)=>{
     window.matchMedia=()=>({matches:false,addEventListener(){}});
     window.fetch=async()=>({ok:true,json:async()=>[{title:'Sample',content:'Sample content',tags:[],url:'/journal/sample/'}]});
@@ -287,7 +295,7 @@ async function main(){
     assert.equal(index.length,48);
     assert.ok(index.every(post=>!/[\r\n]/.test(post.content)));
     await documentAt(site,'index.html',doc=>{
-      assert.ok(doc.querySelector('.footer').textContent.includes('Milo '+manifest.version));
+      assert.ok(doc.querySelector('.footer').textContent.includes('Milo '+manifest.version.replace(/^(\d+\.\d+\.\d+)-beta(?=$|\.)/,'v$1 Beta')));
       assert.equal(doc.querySelector('.slogan').textContent,'Package fixture');
       assert.equal(doc.querySelector('.profile-social'),null);
       assert.equal(doc.querySelectorAll('.entry').length,6);

@@ -1,4 +1,4 @@
-# Milo 完整主题配置 · v0.6.0
+# Milo 完整主题配置
 # 将本文件复制到 Hexo 站点根目录，命名为 _config.milo.yml。
 # 生效的值均为主题默认值，可直接使用。示例均已注释。
 # 替换菜单、社交或图片映射时，先删除对应的空值行，再启用示例，
@@ -22,7 +22,7 @@ uiux:
   # 或 'seagreen'。建议带引号，尤其是 # 开头的值。
   # 深色模式继续使用主题深色配色。更换颜色后检查文字对比度。
   primary_color: null # 默认浅色 #2866a5，深色 #8db8e8；例如 '#315c46'
-  link_color: null # 默认浅色 #2866a5，深色 #8db8e8；例如 '#215c4a'
+  link_color: null # 默认浅色 #184d83，深色 #a1caf8；例如 '#215c4a'
   bg_color: null # 默认浅色 #f8f8f8，深色 #181b20；例如 '#edf3ee'
 
 # 头像、正文图片与文章封面
@@ -30,6 +30,7 @@ img:
   # 默认 ''，隐藏头像。站点 source/images/ 下的文件用 /images/ 路径引用。
   # 例如 '/images/avatar.png' 或 'https://example.com/avatar.png'。
   avatar: ''
+  avatar_shape: circle # original 保留原图轮廓
   # 响应式 WebP 映射。默认 {}，直接使用原图。
   # 键为封面或正文中原图的实际引用，值为预先生成的站内 WebP 路径列表。
   # 候选图放进站点 source/images/，以 / 开头，不能填远程链接。
@@ -104,6 +105,12 @@ reading:
 sidebar:
   # true（默认）在双栏中吸附最近文章和分类；false 取消吸附。
   sticky: true
+  # 在侧栏资料卡片显示 social 中的链接。
+  show_social: false
+about:
+  # 在关于页签名下方显示同一组链接。
+  show_social: true
+  show_heading: true # false 隐藏关于页的「关于我」和作者名，保留无障碍标题
 
 # Disqus 评论
 comment:
